@@ -36,8 +36,10 @@ export default function LoginPage() {
 
       if (role === "ADMIN") {
         router.push("/admin");
+        router.refresh();
       } else {
         router.push("/");
+        router.refresh();
       }
     });
   }
