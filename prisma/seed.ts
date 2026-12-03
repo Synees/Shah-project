@@ -51,7 +51,7 @@ async function main() {
   const adminEmail = process.env.ADMIN_EMAIL || "admin@shahproject.com";
   const rawAdminPassword = process.env.ADMIN_PASSWORD || "AdminShah2026";
   const adminWhatsapp = process.env.ADMIN_WHATSAPP || "6281234567890";
-  const adminFullName = process.env.ADMIN_NAME || "Administrator Shah Project";
+  const adminFullName = process.env.ADMIN_NAME || "Admin";
 
   const passwordHash = await bcrypt.hash(rawAdminPassword, 10);
 
