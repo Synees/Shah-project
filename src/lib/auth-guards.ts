@@ -56,7 +56,7 @@ export async function requireAdmin(): Promise<AuthenticatedUser> {
 
   if (user.role !== Role.ADMIN) {
     throw new AuthGuardError(
-      "FORBIDDEN: Akses terbatas hanya untuk Administrator Shah Project.",
+      "FORBIDDEN: Akses terbatas hanya untuk Admin.",
       403
     );
   }
