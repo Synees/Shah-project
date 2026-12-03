@@ -5,9 +5,25 @@ import { requireAdmin } from "@/lib/auth-guards";
 import { ProductCategory } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
+export interface ProductItemData {
+  id: string;
+  name: string;
+  category: ProductCategory;
+  boxTypeId: string | null;
+  boxType: {
+    id: string;
+    name: string;
+  } | null;
+  price: number;
+  description: string;
+  imageUrl: string;
+  isActive: boolean;
+}
+
 export interface ProductActionResult {
   success: boolean;
   error?: string;
+  data?: ProductItemData;
 }
 
 export interface ProductInputData {
@@ -68,7 +84,7 @@ export async function createProduct(
   }
 
   try {
-    await prisma.product.create({
+    const created = await prisma.product.create({
       data: {
         name,
         category,
@@ -78,11 +94,19 @@ export async function createProduct(
         imageUrl,
         isActive,
       },
+      include: {
+        boxType: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
     });
 
     revalidatePath("/admin/katalog");
     revalidatePath("/admin/boks");
-    return { success: true };
+    return { success: true, data: created };
   } catch (err) {
     console.error("[createProduct]", err);
     return {
@@ -145,7 +169,7 @@ export async function updateProduct(
   }
 
   try {
-    await prisma.product.update({
+    const updated = await prisma.product.update({
       where: { id },
       data: {
         name,
@@ -156,11 +180,19 @@ export async function updateProduct(
         imageUrl,
         isActive,
       },
+      include: {
+        boxType: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
     });
 
     revalidatePath("/admin/katalog");
     revalidatePath("/admin/boks");
-    return { success: true };
+    return { success: true, data: updated };
   } catch (err) {
     console.error("[updateProduct]", err);
     return {
@@ -189,15 +221,23 @@ export async function toggleProductActive(
       return { success: false, error: "Produk tidak ditemukan." };
     }
 
-    await prisma.product.update({
+    const updated = await prisma.product.update({
       where: { id },
       data: {
         isActive: !existing.isActive,
       },
+      include: {
+        boxType: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
     });
 
     revalidatePath("/admin/katalog");
-    return { success: true };
+    return { success: true, data: updated };
   } catch (err) {
     console.error("[toggleProductActive]", err);
     return {
