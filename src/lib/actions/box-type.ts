@@ -4,9 +4,20 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guards";
 import { revalidatePath } from "next/cache";
 
+export interface BoxTypeItemData {
+  id: string;
+  name: string;
+  description: string | null;
+  totalQuota: number;
+  _count: {
+    products: number;
+  };
+}
+
 export interface BoxTypeActionResult {
   success: boolean;
   error?: string;
+  data?: BoxTypeItemData;
 }
 
 export async function createBoxType(
@@ -30,17 +41,24 @@ export async function createBoxType(
   const totalQuota = Math.floor(totalQuotaRaw);
 
   try {
-    await prisma.boxType.create({
+    const created = await prisma.boxType.create({
       data: {
         name,
         description,
         totalQuota,
       },
+      include: {
+        _count: {
+          select: {
+            products: true,
+          },
+        },
+      },
     });
 
     revalidatePath("/admin/boks");
     revalidatePath("/admin/katalog");
-    return { success: true };
+    return { success: true, data: created };
   } catch (err: unknown) {
     if (
       err &&
@@ -87,18 +105,25 @@ export async function updateBoxType(
   const totalQuota = Math.floor(totalQuotaRaw);
 
   try {
-    await prisma.boxType.update({
+    const updated = await prisma.boxType.update({
       where: { id },
       data: {
         name,
         description,
         totalQuota,
       },
+      include: {
+        _count: {
+          select: {
+            products: true,
+          },
+        },
+      },
     });
 
     revalidatePath("/admin/boks");
     revalidatePath("/admin/katalog");
-    return { success: true };
+    return { success: true, data: updated };
   } catch (err: unknown) {
     if (
       err &&

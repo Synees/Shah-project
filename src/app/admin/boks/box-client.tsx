@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { createBoxType, updateBoxType } from "@/lib/actions/box-type";
 
 interface BoxTypeItem {
@@ -18,29 +19,50 @@ interface BoxClientProps {
 }
 
 export function BoxClient({ initialBoxes }: BoxClientProps) {
-  const [boxes] = useState<BoxTypeItem[]>(initialBoxes);
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const router = useRouter();
+  const [boxes, setBoxes] = useState<BoxTypeItem[]>(initialBoxes);
+  const [prevInitial, setPrevInitial] = useState<BoxTypeItem[]>(initialBoxes);
+
+  // Sync state if initialBoxes prop changes from server
+  if (prevInitial !== initialBoxes) {
+    setPrevInitial(initialBoxes);
+    setBoxes(initialBoxes);
+  }
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBox, setEditingBox] = useState<BoxTypeItem | null>(null);
+
+  // Controlled form states
+  const [formName, setFormName] = useState("");
+  const [formTotalQuotaStr, setFormTotalQuotaStr] = useState("10");
+  const [formDescription, setFormDescription] = useState("");
+
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  function openCreateForm() {
+  function openCreateModal() {
     setEditingBox(null);
+    setFormName("");
+    setFormTotalQuotaStr("10");
+    setFormDescription("");
     setError(null);
     setSuccessMessage(null);
-    setIsFormOpen(true);
+    setIsModalOpen(true);
   }
 
-  function openEditForm(box: BoxTypeItem) {
+  function openEditModal(box: BoxTypeItem) {
     setEditingBox(box);
+    setFormName(box.name);
+    setFormTotalQuotaStr(String(box.totalQuota));
+    setFormDescription(box.description ?? "");
     setError(null);
     setSuccessMessage(null);
-    setIsFormOpen(true);
+    setIsModalOpen(true);
   }
 
-  function closeForm() {
-    setIsFormOpen(false);
+  function closeModal() {
+    setIsModalOpen(false);
     setEditingBox(null);
     setError(null);
   }
@@ -50,7 +72,25 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
     setError(null);
     setSuccessMessage(null);
 
-    const formData = new FormData(e.currentTarget);
+    const trimmedName = formName.trim();
+    const quotaNum = Number(formTotalQuotaStr);
+
+    if (!trimmedName) {
+      setError("Nama tipe boks wajib diisi.");
+      return;
+    }
+
+    if (isNaN(quotaNum) || quotaNum < 1 || formTotalQuotaStr.trim() === "") {
+      setError("Kapasitas kuota fisik per hari minimal 1 unit.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("name", trimmedName);
+    formData.append("totalQuota", String(Math.floor(quotaNum)));
+    if (formDescription.trim()) {
+      formData.append("description", formDescription.trim());
+    }
 
     startTransition(async () => {
       const result = editingBox
@@ -58,12 +98,26 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
         : await createBoxType(formData);
 
       if (result.success) {
+        // Update tabel seketika tanpa perlu refresh halaman
+        if (result.data) {
+          const savedBox = result.data;
+          setBoxes((prev) => {
+            const exists = prev.some((b) => b.id === savedBox.id);
+            if (exists) {
+              return prev.map((b) => (b.id === savedBox.id ? savedBox : b));
+            } else {
+              return [...prev, savedBox];
+            }
+          });
+        }
+
         setSuccessMessage(
           editingBox
-            ? "Tipe boks berhasil diperbarui."
-            : "Tipe boks baru berhasil ditambahkan."
+            ? `Tipe boks "${trimmedName}" berhasil diperbarui.`
+            : `Tipe boks "${trimmedName}" berhasil ditambahkan ke inventaris studio.`
         );
-        closeForm();
+        closeModal();
+        router.refresh();
       } else {
         setError(result.error ?? "Terjadi kesalahan saat menyimpan data.");
       }
@@ -75,20 +129,17 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
       {/* Action Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#B8926A]/30 pb-6">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-[#B8926A] mb-1 font-sans">
-            Inventaris Studio
-          </p>
           <h1 className="font-heading text-3xl sm:text-4xl text-[#4E3626] tracking-wide">
             Tipe Boks Seserahan
           </h1>
           <p className="text-sm text-[#7B5841] mt-1 font-sans">
-            Kelola varian boks fisik dan batas kapasitas unit per tanggal acara.
+            Kelola varian boks dan jumlah unit per tanggal acara
           </p>
         </div>
 
         <button
           type="button"
-          onClick={openCreateForm}
+          onClick={openCreateModal}
           className="inline-flex items-center justify-center self-start sm:self-auto h-11 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer"
         >
           + Tambah Tipe Boks
@@ -102,40 +153,60 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
           <button
             type="button"
             onClick={() => setSuccessMessage(null)}
-            className="text-[#6E5A4B] hover:text-[#2B211A] ml-4 text-sm"
+            className="text-[#6E5A4B] hover:text-[#2B211A] ml-4 text-sm cursor-pointer"
           >
             &times;
           </button>
         </div>
       )}
 
-      {/* Form Drawer / Panel Inline */}
-      {isFormOpen && (
-        <div className="border border-[#B8926A]/40 bg-[#F2EBE1]/60 p-6 sm:p-8 rounded-[2px] space-y-6">
-          <div className="flex items-center justify-between border-b border-[#B8926A]/25 pb-4">
-            <h2 className="font-heading text-2xl text-[#4E3626]">
-              {editingBox ? `Edit ${editingBox.name}` : "Tambah Tipe Boks Baru"}
-            </h2>
-            <button
-              type="button"
-              onClick={closeForm}
-              className="text-xs uppercase tracking-wider text-[#7B5841] hover:text-[#2B211A] font-sans"
-            >
-              Tutup [x]
-            </button>
-          </div>
+      {error && !isModalOpen && (
+        <div className="p-4 bg-red-50 border-l-2 border-red-500 text-xs text-red-800 font-sans flex items-center justify-between">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-red-600 hover:text-red-900 ml-4 text-sm cursor-pointer"
+          >
+            &times;
+          </button>
+        </div>
+      )}
 
-          {error && (
-            <p
-              role="alert"
-              className="text-xs text-red-700 border-l-2 border-red-400 pl-3 py-1 font-sans"
-            >
-              {error}
-            </p>
-          )}
+      {/* MODAL / DRAWER TAMBAH & EDIT BOKS */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px]">
+          <div className="w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/40 rounded-[2px] max-h-[92vh] flex flex-col overflow-hidden">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#B8926A]/30 bg-[#F2EBE1]/70">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#B8926A] font-sans">
+                  {editingBox ? "Penyuntingan Boks" : "Pendaftaran Boks"}
+                </p>
+                <h2 className="font-heading text-2xl text-[#4E3626]">
+                  {editingBox ? `Sunting: ${editingBox.name}` : "Tambah Tipe Boks Baru"}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={closeModal}
+                className="text-xs uppercase tracking-wider text-[#7B5841] hover:text-[#2B211A] font-sans px-2 py-1 rounded-[2px] border border-transparent hover:border-[#B8926A]/40 cursor-pointer"
+              >
+                Tutup [x]
+              </button>
+            </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Modal Form */}
+            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-5">
+              {error && (
+                <p
+                  role="alert"
+                  className="text-xs text-red-700 bg-red-50 border-l-2 border-red-500 p-3 font-sans"
+                >
+                  {error}
+                </p>
+              )}
+
               {/* Nama Boks */}
               <div className="space-y-1.5">
                 <label
@@ -146,10 +217,10 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                 </label>
                 <input
                   id="name"
-                  name="name"
                   type="text"
                   required
-                  defaultValue={editingBox?.name ?? ""}
+                  value={formName}
+                  onChange={(e) => setFormName(e.target.value)}
                   placeholder="Contoh: Hexagonal Glass Box"
                   className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3.5 py-2.5 text-sm text-[#2B211A] placeholder:text-[#B8926A]/50 outline-none focus:border-[#4E3626] font-sans transition-colors"
                 />
@@ -166,11 +237,12 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                 <div className="relative">
                   <input
                     id="totalQuota"
-                    name="totalQuota"
                     type="number"
                     min="1"
                     required
-                    defaultValue={editingBox?.totalQuota ?? 10}
+                    value={formTotalQuotaStr}
+                    onChange={(e) => setFormTotalQuotaStr(e.target.value)}
+                    placeholder="10"
                     className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3.5 py-2.5 pr-16 text-sm text-[#2B211A] tabular-nums outline-none focus:border-[#4E3626] font-sans transition-colors"
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[#7B5841] font-sans pointer-events-none">
@@ -178,48 +250,48 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                   </span>
                 </div>
                 <p className="text-[11px] text-[#7B5841] font-sans">
-                  Batas unit maksimal yang dapat disewa pelanggan pada tanggal acara yang sama.
+                  Batas unit maksimal yang dapat disewa klien pada tanggal acara yang sama.
                 </p>
               </div>
-            </div>
 
-            {/* Deskripsi */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="description"
-                className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans"
-              >
-                Karakteristik & Detail Boks (Opsional)
-              </label>
-              <textarea
-                id="description"
-                name="description"
-                rows={3}
-                defaultValue={editingBox?.description ?? ""}
-                placeholder="Spesifikasi dimensi, material kaca, aksen kuningan, dsb."
-                className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] p-3 text-sm text-[#2B211A] placeholder:text-[#B8926A]/50 outline-none focus:border-[#4E3626] font-sans transition-colors resize-y"
-              />
-            </div>
+              {/* Deskripsi */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="description"
+                  className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans"
+                >
+                  Karakteristik & Spesifikasi (Opsional)
+                </label>
+                <textarea
+                  id="description"
+                  rows={3}
+                  value={formDescription}
+                  onChange={(e) => setFormDescription(e.target.value)}
+                  placeholder="Dimensi fisik, material kaca, aksen kuningan, jenis engsel, dsb."
+                  className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] p-3 text-sm text-[#2B211A] placeholder:text-[#B8926A]/50 outline-none focus:border-[#4E3626] font-sans transition-colors resize-y"
+                />
+              </div>
 
-            {/* Submit & Cancel */}
-            <div className="flex items-center gap-3 pt-2">
-              <button
-                type="submit"
-                disabled={isPending}
-                className="h-10 px-6 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer disabled:cursor-not-allowed"
-              >
-                {isPending ? "Menyimpan..." : editingBox ? "Perbarui Boks" : "Simpan Tipe Boks"}
-              </button>
-              <button
-                type="button"
-                onClick={closeForm}
-                disabled={isPending}
-                className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] hover:text-[#2B211A] font-sans rounded-[2px] transition-colors cursor-pointer"
-              >
-                Batal
-              </button>
-            </div>
-          </form>
+              {/* Actions */}
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#B8926A]/30">
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  disabled={isPending}
+                  className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] hover:text-[#2B211A] font-sans rounded-[2px] transition-colors cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="h-10 px-6 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer disabled:cursor-not-allowed"
+                >
+                  {isPending ? "Menyimpan..." : editingBox ? "Perbarui Boks" : "Simpan Tipe Boks"}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
@@ -235,7 +307,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                 Karakteristik
               </th>
               <th className="py-3.5 px-4 text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans font-medium text-right">
-                Kuota Harian
+                Jumlah
               </th>
               <th className="py-3.5 px-4 text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans font-medium text-right">
                 Produk Terkait
@@ -274,7 +346,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                   <td className="py-4 px-4 text-center">
                     <button
                       type="button"
-                      onClick={() => openEditForm(box)}
+                      onClick={() => openEditModal(box)}
                       className="text-[11px] uppercase tracking-[0.14em] text-[#4E3626] hover:text-[#2B211A] border-b border-[#4E3626]/40 hover:border-[#4E3626] pb-0.5 transition-colors cursor-pointer"
                     >
                       Sunting
