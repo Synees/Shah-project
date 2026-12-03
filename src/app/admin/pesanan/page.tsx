@@ -19,9 +19,6 @@ export default async function PesananPlaceholderPage() {
         <h1 className="font-heading text-3xl sm:text-4xl text-[#4E3626] tracking-wide">
           Daftar Pesanan
         </h1>
-        <p className="text-sm text-[#7B5841] mt-2 font-sans max-w-2xl leading-relaxed">
-          Modul pemrosesan pesanan, input ongkos kirim, persetujuan kuota, dan verifikasi bukti transfer akan dikembangkan pada tahap selanjutnya.
-        </p>
       </div>
 
       {/* Atelier Ledger Notice Box */}
