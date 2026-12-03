@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 
 interface AdminNavProps {
@@ -17,12 +17,19 @@ const NAV_ITEMS = [
 
 export function AdminNav({ adminName }: AdminNavProps) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  async function handleLogout() {
+    await signOut({ callbackUrl: "/login", redirect: false });
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
-    <header className="border-b border-[#B8926A]/35 bg-[#F2EBE1]/70 backdrop-blur-sm sticky top-0 z-40">
+    <header className="border-b border-[#B8926A]/35 bg-[#FAF7F2] sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Brand & Area Title */}
+          {/* Brand */}
           <div className="flex items-center gap-6">
             <Link
               href="/admin"
@@ -32,11 +39,11 @@ export function AdminNav({ adminName }: AdminNavProps) {
                 Shah Project
               </span>
               <span className="text-[10px] uppercase tracking-[0.2em] text-[#B8926A] font-sans border-l border-[#B8926A]/40 pl-2.5">
-                Admin Panel
+                Panel Admin
               </span>
             </Link>
 
-            {/* Navigation Desktop */}
+            {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-1 pl-4 border-l border-[#B8926A]/25">
               {NAV_ITEMS.map((item) => {
                 const isActive = item.exact
@@ -49,8 +56,8 @@ export function AdminNav({ adminName }: AdminNavProps) {
                     href={item.href}
                     className={`px-3.5 py-1.5 text-[11px] uppercase tracking-[0.16em] font-sans transition-colors rounded-[2px] ${
                       isActive
-                        ? "text-[#2B211A] font-semibold bg-[#B8926A]/15 border-b-2 border-[#4E3626]"
-                        : "text-[#7B5841] hover:text-[#2B211A] hover:bg-[#B8926A]/8 border-b-2 border-transparent"
+                        ? "text-[#2B211A] font-semibold bg-[#F2EBE1] border-b-2 border-[#4E3626]"
+                        : "text-[#7B5841] hover:text-[#2B211A] hover:bg-[#F2EBE1]/60 border-b-2 border-transparent"
                     }`}
                   >
                     {item.label}
@@ -60,17 +67,12 @@ export function AdminNav({ adminName }: AdminNavProps) {
             </nav>
           </div>
 
-          {/* Right Section: User & Logout */}
+          {/* User Info & Logout Button */}
           <div className="flex items-center gap-4">
-            {adminName && (
-              <span className="hidden sm:inline-block text-xs text-[#7B5841] font-sans">
-                {adminName}
-              </span>
-            )}
             <button
               type="button"
-              onClick={() => signOut({ callbackUrl: "/login" })}
-              className="text-[11px] uppercase tracking-[0.16em] text-[#7B5841] hover:text-[#2B211A] border border-[#B8926A]/40 hover:border-[#4E3626] px-3 py-1.5 rounded-[2px] transition-colors font-sans cursor-pointer"
+              onClick={handleLogout}
+              className="text-[11px] uppercase tracking-[0.16em] text-[#7B5841] hover:text-[#2B211A] border border-[#B8926A]/40 hover:border-[#4E3626] px-3.5 py-1.5 rounded-[2px] transition-colors font-sans cursor-pointer"
             >
               Keluar
             </button>
@@ -90,7 +92,7 @@ export function AdminNav({ adminName }: AdminNavProps) {
                 href={item.href}
                 className={`whitespace-nowrap px-3 py-1 text-[10px] uppercase tracking-[0.16em] font-sans rounded-[2px] ${
                   isActive
-                    ? "text-[#2B211A] font-semibold bg-[#B8926A]/20"
+                    ? "text-[#2B211A] font-semibold bg-[#F2EBE1]"
                     : "text-[#7B5841] hover:text-[#2B211A]"
                 }`}
               >
