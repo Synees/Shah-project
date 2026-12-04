@@ -30,9 +30,6 @@ export default async function PesananPlaceholderPage() {
               Status Pengerjaan
             </span>
           </div>
-          <p className="text-sm text-[#6E5A4B] leading-relaxed">
-            Halaman ini disiapkan sebagai alur transaksi Shah Project. Saat ini Anda dapat mengelola inventaris boks seserahan dan katalog produk mahar.
-          </p>
           <div className="pt-2 flex flex-wrap gap-3">
             <Link
               href="/admin/boks"
