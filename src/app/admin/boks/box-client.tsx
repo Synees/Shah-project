@@ -2,7 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createBoxType, updateBoxType } from "@/lib/actions/box-type";
+import {
+  createBoxType,
+  updateBoxType,
+  deleteBoxType,
+} from "@/lib/actions/box-type";
 
 interface BoxTypeItem {
   id: string;
@@ -120,6 +124,29 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
         router.refresh();
       } else {
         setError(result.error ?? "Terjadi kesalahan saat menyimpan data.");
+      }
+    });
+  }
+
+  function handleDelete(box: BoxTypeItem) {
+    if (
+      !confirm(
+        `Hapus tipe boks "${box.name}" secara permanen dari inventaris studio?`
+      )
+    ) {
+      return;
+    }
+
+    setError(null);
+    setSuccessMessage(null);
+    startTransition(async () => {
+      const result = await deleteBoxType(box.id);
+      if (result.success) {
+        setBoxes((prev) => prev.filter((b) => b.id !== box.id));
+        setSuccessMessage(`Tipe boks "${box.name}" berhasil dihapus.`);
+        router.refresh();
+      } else {
+        setError(result.error ?? "Gagal menghapus tipe boks.");
       }
     });
   }
@@ -344,13 +371,23 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                     <span className="text-xs text-[#7B5841]">item</span>
                   </td>
                   <td className="py-4 px-4 text-center">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(box)}
-                      className="text-[11px] uppercase tracking-[0.14em] text-[#4E3626] hover:text-[#2B211A] border-b border-[#4E3626]/40 hover:border-[#4E3626] pb-0.5 transition-colors cursor-pointer"
-                    >
-                      Sunting
-                    </button>
+                    <div className="flex items-center justify-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(box)}
+                        className="text-[11px] uppercase tracking-[0.14em] text-[#4E3626] hover:text-[#2B211A] border-b border-[#4E3626]/40 hover:border-[#4E3626] pb-0.5 transition-colors cursor-pointer"
+                      >
+                        Sunting
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => handleDelete(box)}
+                        className="text-[11px] uppercase tracking-[0.14em] text-red-700 hover:text-red-950 border-b border-red-300 hover:border-red-700 pb-0.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        Hapus
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
