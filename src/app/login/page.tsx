@@ -9,11 +9,11 @@ import Image from "next/image";
 export default function LoginPage() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<"account_not_found" | "other" | null>(null);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError(null);
+    setErrorCode(null);
     const fd = new FormData(e.currentTarget);
     const email = fd.get("email") as string;
     const password = fd.get("password") as string;
@@ -26,7 +26,11 @@ export default function LoginPage() {
       });
 
       if (!result || result.error) {
-        setError("Email atau password salah.");
+        if (result?.code === "account_not_found") {
+          setErrorCode("account_not_found");
+        } else {
+          setErrorCode("other");
+        }
         return;
       }
 
@@ -96,12 +100,20 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} noValidate className="space-y-7">
             {/* Error */}
-            {error && (
+            {errorCode === "account_not_found" && (
               <p
                 role="alert"
                 className="text-xs text-red-700 border-l-2 border-red-400 pl-3 font-sans py-1"
               >
-                {error}
+                Akun belum terdaftar
+              </p>
+            )}
+            {errorCode === "other" && (
+              <p
+                role="alert"
+                className="text-xs text-red-700 border-l-2 border-red-400 pl-3 font-sans py-1"
+              >
+                Email atau kata sandi salah.
               </p>
             )}
 
