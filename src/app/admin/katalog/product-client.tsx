@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ProductCategory } from "@prisma/client";
 import { compressImage } from "@/lib/compress-image";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import {
   createProduct,
   updateProduct,
@@ -65,6 +66,7 @@ export function ProductClient({
   const [selectedCategory, setSelectedCategory] = useState<"SEMUA" | ProductCategory>("SEMUA");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ProductItem | null>(null);
 
   // Controlled form states
   const [formName, setFormName] = useState("");
@@ -250,8 +252,8 @@ export function ProductClient({
 
         setSuccessMessage(
           editingProduct
-            ? `Karya "${trimmedName}" berhasil diperbarui.`
-            : `Karya "${trimmedName}" berhasil ditambahkan ke katalog.`
+            ? `Katalog "${trimmedName}" berhasil diperbarui.`
+            : `Katalog "${trimmedName}" berhasil ditambahkan ke katalog.`
         );
         closeModal();
         router.refresh();
@@ -285,21 +287,22 @@ export function ProductClient({
     });
   }
 
-  function handleDelete(prod: ProductItem) {
-    if (!confirm(`Hapus karya "${prod.name}" secara permanen dari katalog studio?`)) {
-      return;
-    }
+  function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
 
     setError(null);
     startTransition(async () => {
-      const res = await deleteProduct(prod.id);
+      const res = await deleteProduct(target.id);
       if (res.success) {
         // Hapus seketika dari tabel tanpa perlu refresh
-        setProducts((prev) => prev.filter((p) => p.id !== prod.id));
-        setSuccessMessage(`Karya "${prod.name}" berhasil dihapus.`);
+        setProducts((prev) => prev.filter((p) => p.id !== target.id));
+        setSuccessMessage(`Katalog "${target.name}" berhasil dihapus.`);
+        setDeleteTarget(null);
         router.refresh();
       } else {
         setError(res.error ?? "Gagal menghapus produk.");
+        setDeleteTarget(null);
       }
     });
   }
@@ -319,7 +322,7 @@ export function ProductClient({
           onClick={openCreateModal}
           className="inline-flex items-center justify-center self-start sm:self-auto h-11 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer"
         >
-          + Tambah Karya Baru
+          + Tambah Katalog Baru
         </button>
       </div>
 
@@ -384,10 +387,10 @@ export function ProductClient({
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#B8926A]/30 bg-[#F2EBE1]/70">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.16em] text-[#B8926A] font-sans">
-                  {editingProduct ? "Penyuntingan Karya" : "Pendaftaran Karya"}
+                  {editingProduct ? "Penyuntingan Katalog" : "Pendaftaran Katalog"}
                 </p>
                 <h2 className="font-heading text-2xl text-[#4E3626]">
-                  {editingProduct ? `Sunting: ${editingProduct.name}` : "Tambah Karya ke Katalog"}
+                  {editingProduct ? `Sunting: ${editingProduct.name}` : "Tambah Katalog ke Katalog"}
                 </h2>
               </div>
               <button
@@ -414,7 +417,7 @@ export function ProductClient({
               {/* Kategori Radio */}
               <div className="space-y-2">
                 <label className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
-                  Kategori Karya <span className="text-red-700">*</span>
+                  Kategori Katalog <span className="text-red-700">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label
@@ -438,7 +441,7 @@ export function ProductClient({
                     <div>
                       <p className="text-xs font-semibold text-[#2B211A]">Mahar Pernikahan</p>
                       <p className="text-[11px] text-[#7B5841] mt-0.5">
-                        Karya pesanan murni, tidak memerlukan sewa boks fisik studio.
+                        Katalog pesanan murni, tidak memerlukan sewa boks fisik studio.
                       </p>
                     </div>
                   </label>
@@ -476,7 +479,7 @@ export function ProductClient({
                     htmlFor="name"
                     className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans"
                   >
-                    Nama Koleksi / Karya <span className="text-red-700">*</span>
+                    Nama Koleksi / Katalog <span className="text-red-700">*</span>
                   </label>
                   <input
                     id="name"
@@ -554,7 +557,7 @@ export function ProductClient({
               {/* Foto Produk: Upload File & URL Input */}
               <div className="space-y-3 border-t border-[#B8926A]/25 pt-4">
                 <label className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
-                  Foto Karya <span className="text-red-700">*</span>
+                  Foto Katalog <span className="text-red-700">*</span>
                 </label>
 
                 <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -634,7 +637,7 @@ export function ProductClient({
                   htmlFor="description"
                   className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans"
                 >
-                  Deskripsi Naratif Karya <span className="text-red-700">*</span>
+                  Deskripsi Naratif Katalog <span className="text-red-700">*</span>
                 </label>
                 <textarea
                   id="description"
@@ -642,7 +645,7 @@ export function ProductClient({
                   required
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
-                  placeholder="Deskripsikan material bunga artificial, palet warna, hiasan akrilik, dan dimensi fisik karya."
+                  placeholder="Deskripsikan material bunga artificial, palet warna, hiasan akrilik, dan dimensi fisik katalog."
                   className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] p-3 text-sm text-[#2B211A] placeholder:text-[#B8926A]/50 outline-none focus:border-[#4E3626] font-sans transition-colors resize-y"
                 />
               </div>
@@ -657,7 +660,7 @@ export function ProductClient({
                     className="w-4 h-4 accent-[#4E3626] rounded-[2px] cursor-pointer"
                   />
                   <span className="text-xs font-sans text-[#2B211A]">
-                    Tampilkan karya ini secara aktif di katalog publik
+                    Tampilkan katalog ini secara aktif di katalog publik
                   </span>
                 </label>
               </div>
@@ -677,7 +680,7 @@ export function ProductClient({
                   disabled={isPending || isUploading}
                   className="h-10 px-6 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
-                  {isPending ? "Menyimpan..." : editingProduct ? "Perbarui Karya" : "Simpan Karya"}
+                  {isPending ? "Menyimpan..." : editingProduct ? "Perbarui Katalog" : "Simpan Katalog"}
                 </button>
               </div>
             </form>
@@ -694,7 +697,7 @@ export function ProductClient({
                 Foto
               </th>
               <th className="py-3.5 px-4 text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans font-medium">
-                Nama Karya
+                Nama Katalog
               </th>
               <th className="py-3.5 px-4 text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans font-medium">
                 Kategori
@@ -717,7 +720,7 @@ export function ProductClient({
             {filteredProducts.length === 0 ? (
               <tr>
                 <td colSpan={7} className="py-12 text-center text-[#7B5841]">
-                  Tidak ada koleksi karya pada kategori ini.
+                  Tidak ada koleksi katalog pada kategori ini.
                 </td>
               </tr>
             ) : (
@@ -814,11 +817,11 @@ export function ProductClient({
                         onClick={() => openEditModal(prod)}
                         className="text-[11px] uppercase tracking-[0.14em] text-[#4E3626] hover:text-[#2B211A] border-b border-[#4E3626]/40 hover:border-[#4E3626] pb-0.5 transition-colors cursor-pointer"
                       >
-                        Sunting
+                        Edit
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(prod)}
+                        onClick={() => setDeleteTarget(prod)}
                         className="text-[11px] uppercase tracking-[0.14em] text-red-700 hover:text-red-950 border-b border-red-300 hover:border-red-700 pb-0.5 transition-colors cursor-pointer"
                       >
                         Hapus
@@ -831,6 +834,23 @@ export function ProductClient({
           </tbody>
         </table>
       </div>
+
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title="Hapus Katalog"
+        description={
+          <>
+            Apakah Anda yakin ingin menghapus katalog{" "}
+            <span className="font-semibold text-[#4E3626]">
+              &ldquo;{deleteTarget?.name}&rdquo;
+            </span>{" "}
+            secara permanen dari katalog studio?
+          </>
+        }
+        isLoading={isPending}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }
