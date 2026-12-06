@@ -2,9 +2,10 @@ Product Requirements Document (PRD) - Shah Project
 1. Ringkasan & Tech Stack
 Nama Aplikasi: Sistem Informasi Katalog & Pemesanan Shah Project (layanan pembuatan mahar pernikahan dan sewa/hias boks seserahan).
 Target Hosting: Vercel (shahproject.vercel.app), mode pengembangan dan demonstrasi akademik MPPL. Jika kelak menerima transaksi komersial nyata, upgrade ke Vercel Pro atau pindah hosting (Hobby plan untuk penggunaan non-komersial).
-Tech Stack: Next.js (App Router, TypeScript, src/), Tailwind CSS, shadcn/ui (Base UI, base color Stone), React Bits (khusus halaman publik, Fase 2), Prisma ORM, Neon Serverless PostgreSQL (DATABASE_URL pooled + DIRECT_URL untuk migrasi), Auth.js (next-auth@beta), Vercel Blob (@vercel/blob), browser-image-compression, Recharts.
+Tech Stack: Next.js (App Router, TypeScript, src/), Tailwind CSS, shadcn/ui (Base UI, base color Stone), animasi kustom berbasis React dan CSS (tanpa library animasi), lucide-react untuk ikon, Prisma ORM, Neon Serverless PostgreSQL (DATABASE_URL pooled + DIRECT_URL untuk migrasi), Auth.js (next-auth@beta), Vercel Blob (@vercel/blob), browser-image-compression, Recharts.
 Skema database: sumber kebenaran adalah prisma/schema.prisma. Jangan dibuat ulang atau ditimpa.
 2. Design System (selaras dengan public/images/logo-shah.png)
+Kuota boks dihitung per tanggal acara yang sama dan satu-satunya sumber hitungnya adalah src/lib/quota.ts.
 Nuansa: Warm Editorial Luxury / Modern Botanical Wedding.
 Palet warna:
 --bg-primary: #FAF7F2 (Warm Ivory)
@@ -82,4 +83,4 @@ Dashboard pesanan admin: persetujuan + input ongkir (transaksi kuota), verifikas
 Fase 2 - Enhancement & Visual
 Upload foto laporan akhir saat SELESAI (jika belum masuk Fase 1).
 Grafik pendapatan dan tren pesanan di dashboard admin (Recharts).
-Komponen React Bits di halaman publik: Silk hanya di Hero desktop (dimuat via next/dynamic dengan ssr: false dan kondisi viewport, fallback gradien CSS di layar < 768px dan saat prefers-reduced-motion), TiltedCard di katalog, SpotlightCard dan ScrollReveal di alur pemesanan, Magnet/StarBorder di navbar dan CTA, CountUp di Why Choose Us. Semua diawali 'use client' dan hanya di halaman publik.
+Primitif animasi kustom (preloader, kursor, reveal teks, marquee, tombol magnetik), dengan syarat: wajib mendukung prefers-reduced-motion; preloader maksimal 1 detik dan dilewati di mobile; kursor kustom tidak menyembunyikan kursor sistem dan mati di layar sentuh serta kolom input. Semua diawali 'use client' dan hanya di halaman publik.
