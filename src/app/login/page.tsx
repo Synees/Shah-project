@@ -1,13 +1,26 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Suspense, useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 
-export default function LoginPage() {
+function getSafeCallbackUrl(raw: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed;
+  }
+  return null;
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const registered = searchParams.get("registered") === "1";
+  const safeCallbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
+
   const [pending, startTransition] = useTransition();
   const [errorCode, setErrorCode] = useState<"account_not_found" | "other" | null>(null);
 
@@ -38,7 +51,10 @@ export default function LoginPage() {
       const session = await res.json();
       const role = session?.user?.role;
 
-      if (role === "ADMIN") {
+      if (safeCallbackUrl) {
+        router.push(safeCallbackUrl);
+        router.refresh();
+      } else if (role === "ADMIN") {
         router.push("/admin");
         router.refresh();
       } else {
@@ -99,6 +115,16 @@ export default function LoginPage() {
           </h1>
 
           <form onSubmit={handleSubmit} noValidate className="space-y-7">
+            {/* Notifikasi Registrasi Berhasil */}
+            {registered && !errorCode && (
+              <p
+                role="status"
+                className="text-xs text-[#4E3626] bg-[#F2EBE1] border-l-2 border-[#B8926A] pl-3 font-sans py-2"
+              >
+                Akun berhasil dibuat. Silakan masuk menggunakan email dan kata sandi Anda.
+              </p>
+            )}
+
             {/* Error */}
             {errorCode === "account_not_found" && (
               <p
@@ -178,5 +204,13 @@ export default function LoginPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#FAF7F2]" />}>
+      <LoginForm />
+    </Suspense>
   );
 }
