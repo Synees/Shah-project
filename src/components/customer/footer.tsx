@@ -1,6 +1,43 @@
 import Link from "next/link";
+import { MapPin } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
+
+function WhatsAppIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
+  );
+}
+
+function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
 
 export function CustomerFooter() {
   const hasWhatsapp = Boolean(siteConfig.whatsappNumber);
@@ -11,6 +48,11 @@ export function CustomerFooter() {
     ? `https://wa.me/${normalizeWhatsAppNumber(siteConfig.whatsappNumber)}`
     : null;
   const instagramClean = siteConfig.instagramHandle.replace(/^@/, "");
+  const mapsHref = siteConfig.studioMapsUrl
+    ? siteConfig.studioMapsUrl
+    : hasAddress
+    ? `https://maps.google.com/?q=${encodeURIComponent(siteConfig.studioAddress)}`
+    : null;
 
   return (
     <footer className="bg-[#F2EBE1]/65 border-t border-[#B8926A]/35 mt-auto">
@@ -67,41 +109,46 @@ export function CustomerFooter() {
             <p className="text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
               Kontak Studio
             </p>
-            <div className="space-y-2 text-xs text-[#2B211A] font-sans">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[#2B211A] font-sans">
               {whatsappHref ? (
-                <p>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center border-b border-[#4E3626]/40 hover:border-[#4E3626] text-[#4E3626] hover:text-[#2B211A] pb-0.5 transition-colors"
-                  >
-                    Hubungi via WhatsApp
-                  </a>
-                </p>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Hubungi Studio via WhatsApp"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#B8926A]/45 hover:border-[#4E3626] bg-[#FAF7F2] text-[#4E3626] hover:text-[#2B211A] rounded-[2px] transition-colors"
+                >
+                  <WhatsAppIcon className="w-4 h-4 text-[#4E3626]" />
+                  <span>WhatsApp</span>
+                </a>
               ) : (
-                <p className="text-[#7B5841]">Kontak studio segera tersedia</p>
+                <span className="text-[#7B5841]">Kontak studio segera tersedia</span>
               )}
 
-              {hasAddress ? (
-                <p className="text-[#6E5A4B]">{siteConfig.studioAddress}</p>
-              ) : (
-                <p className="text-[#7B5841]">Alamat studio segera tersedia</p>
+              {hasInstagram && (
+                <a
+                  href={`https://instagram.com/${instagramClean}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Instagram @${instagramClean}`}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#B8926A]/45 hover:border-[#4E3626] bg-[#FAF7F2] text-[#4E3626] hover:text-[#2B211A] rounded-[2px] transition-colors"
+                >
+                  <InstagramIcon className="w-4 h-4 text-[#4E3626]" />
+                  <span>@{instagramClean}</span>
+                </a>
               )}
 
-              {hasInstagram ? (
-                <p>
-                  <a
-                    href={`https://instagram.com/${instagramClean}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#4E3626] hover:text-[#2B211A] underline underline-offset-4"
-                  >
-                    @{instagramClean}
-                  </a>
-                </p>
-              ) : (
-                <p className="text-[#7B5841]">Akun Instagram segera tersedia</p>
+              {mapsHref && (
+                <a
+                  href={mapsHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Lokasi Studio: ${siteConfig.studioAddress}`}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#B8926A]/45 hover:border-[#4E3626] bg-[#FAF7F2] text-[#4E3626] hover:text-[#2B211A] rounded-[2px] transition-colors"
+                >
+                  <MapPin className="w-4 h-4 text-[#4E3626] flex-shrink-0" />
+                  <span>{siteConfig.studioAddress}</span>
+                </a>
               )}
             </div>
           </div>
