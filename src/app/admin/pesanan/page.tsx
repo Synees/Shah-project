@@ -1,51 +1,108 @@
 import { requireAdmin } from "@/lib/auth-guards";
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { sweepExpiredOrders } from "@/lib/quota";
+import { formatDateDisplay, formatDateTimeWIB } from "@/lib/time";
+import {
+  AdminOrdersClient,
+  type AdminOrderView,
+} from "@/app/admin/pesanan/orders-client";
 
-export default async function PesananPlaceholderPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminOrdersPage() {
   try {
     await requireAdmin();
   } catch {
     redirect("/login");
   }
 
+  await sweepExpiredOrders();
+
+  const orders = await prisma.order.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      user: {
+        select: {
+          fullName: true,
+          email: true,
+          whatsapp: true,
+        },
+      },
+      items: {
+        include: {
+          product: { select: { name: true, category: true } },
+          boxType: { select: { name: true } },
+        },
+      },
+      payments: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+      },
+    },
+  });
+
+  const orderViews: AdminOrderView[] = orders.map((order) => {
+    const lastPayment = order.payments[0] ?? null;
+    return {
+      id: order.id,
+      orderCode: order.orderCode,
+      status: order.status,
+      customerName: order.user.fullName,
+      customerEmail: order.user.email,
+      customerWhatsapp: order.user.whatsapp,
+      eventDateStr: formatDateDisplay(order.eventDate),
+      deliveryMethod: order.deliveryMethod,
+      deliveryAddress: order.deliveryAddress,
+      customNotes: order.customNotes,
+      subtotal: order.subtotal,
+      shippingCost: order.shippingCost,
+      totalAmount: order.totalAmount,
+      paymentDeadlineStr: order.paymentDeadline
+        ? formatDateTimeWIB(order.paymentDeadline)
+        : null,
+      rejectionReason: order.rejectionReason,
+      cancelRequestedAtStr: order.cancelRequestedAt
+        ? formatDateTimeWIB(order.cancelRequestedAt)
+        : null,
+      cancelRequestReason: order.cancelRequestReason,
+      items: order.items.map((item) => ({
+        id: item.id,
+        productName: item.product.name,
+        category: item.product.category,
+        boxTypeName: item.boxType?.name ?? null,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        subtotal: item.subtotal,
+      })),
+      lastPayment: lastPayment
+        ? {
+            id: lastPayment.id,
+            amount: lastPayment.amount,
+            proofUrl: lastPayment.proofUrl,
+            status: lastPayment.status,
+            rejectionNote: lastPayment.rejectionNote,
+            createdAtStr: formatDateTimeWIB(lastPayment.createdAt),
+          }
+        : null,
+    };
+  });
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className="space-y-8">
       <div className="border-b border-[#B8926A]/30 pb-6">
         <p className="text-[11px] uppercase tracking-[0.18em] text-[#B8926A] mb-1 font-sans">
-          Manajemen Transaksi
+          Operasional Studio
         </p>
         <h1 className="font-heading text-3xl sm:text-4xl text-[#4E3626] tracking-wide">
-          Daftar Pesanan
+          Manajemen Pesanan
         </h1>
+        <p className="text-sm text-[#7B5841] mt-1 font-sans">
+          Tinjau pengajuan pesanan, kunci kuota boks, verifikasi bukti pembayaran, dan kelola status pengerjaan.
+        </p>
       </div>
 
-      {/* Atelier Ledger Notice Box */}
-      <div className="bg-[#F2EBE1]/60 border border-[#B8926A]/35 p-8 rounded-[2px]">
-        <div className="max-w-xl space-y-4">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 bg-[#B8926A] rounded-full inline-block" />
-            <span className="text-[11px] uppercase tracking-[0.16em] text-[#4E3626] font-semibold">
-              Status Pengerjaan
-            </span>
-          </div>
-          <div className="pt-2 flex flex-wrap gap-3">
-            <Link
-              href="/admin/boks"
-              className="inline-block text-[11px] uppercase tracking-[0.14em] text-white bg-[#4E3626] hover:bg-[#2B211A] px-4 py-2.5 rounded-[2px] transition-colors"
-            >
-              Kelola Tipe Boks &rarr;
-            </Link>
-            <Link
-              href="/admin/katalog"
-              className="inline-block text-[11px] uppercase tracking-[0.14em] text-[#4E3626] border border-[#B8926A]/45 hover:border-[#4E3626] px-4 py-2.5 rounded-[2px] transition-colors"
-            >
-              Kelola Katalog &rarr;
-            </Link>
-          </div>
-        </div>
-      </div>
+      <AdminOrdersClient orders={orderViews} />
     </div>
   );
 }
