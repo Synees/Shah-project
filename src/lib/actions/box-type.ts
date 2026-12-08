@@ -143,3 +143,50 @@ export async function updateBoxType(
     };
   }
 }
+
+export async function deleteBoxType(
+  id: string
+): Promise<BoxTypeActionResult> {
+  await requireAdmin();
+
+  if (!id) {
+    return { success: false, error: "ID tipe boks tidak valid." };
+  }
+
+  try {
+    const [productCount, orderItemCount] = await Promise.all([
+      prisma.product.count({ where: { boxTypeId: id } }),
+      prisma.orderItem.count({ where: { boxTypeId: id } }),
+    ]);
+
+    if (productCount > 0) {
+      return {
+        success: false,
+        error:
+          "Tipe boks masih digunakan oleh produk di katalog. Hapus atau pindahkan produk terkait terlebih dahulu.",
+      };
+    }
+
+    if (orderItemCount > 0) {
+      return {
+        success: false,
+        error:
+          "Tipe boks ini tercatat dalam riwayat pesanan klien dan tidak dapat dihapus permanen.",
+      };
+    }
+
+    await prisma.boxType.delete({
+      where: { id },
+    });
+
+    revalidatePath("/admin/boks");
+    revalidatePath("/admin/katalog");
+    return { success: true };
+  } catch (err) {
+    console.error("[deleteBoxType]", err);
+    return {
+      success: false,
+      error: "Gagal menghapus tipe boks. Silakan coba lagi.",
+    };
+  }
+}

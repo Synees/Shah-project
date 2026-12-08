@@ -2,7 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createBoxType, updateBoxType } from "@/lib/actions/box-type";
+import {
+  createBoxType,
+  updateBoxType,
+  deleteBoxType,
+} from "@/lib/actions/box-type";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 interface BoxTypeItem {
   id: string;
@@ -31,6 +36,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBox, setEditingBox] = useState<BoxTypeItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<BoxTypeItem | null>(null);
 
   // Controlled form states
   const [formName, setFormName] = useState("");
@@ -124,6 +130,26 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
     });
   }
 
+  function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
+
+    setError(null);
+    setSuccessMessage(null);
+    startTransition(async () => {
+      const result = await deleteBoxType(target.id);
+      if (result.success) {
+        setBoxes((prev) => prev.filter((b) => b.id !== target.id));
+        setSuccessMessage(`Tipe boks "${target.name}" berhasil dihapus.`);
+        setDeleteTarget(null);
+        router.refresh();
+      } else {
+        setError(result.error ?? "Gagal menghapus tipe boks.");
+        setDeleteTarget(null);
+      }
+    });
+  }
+
   return (
     <div className="space-y-8">
       {/* Action Header */}
@@ -132,9 +158,6 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
           <h1 className="font-heading text-3xl sm:text-4xl text-[#4E3626] tracking-wide">
             Tipe Boks Seserahan
           </h1>
-          <p className="text-sm text-[#7B5841] mt-1 font-sans">
-            Kelola varian boks dan jumlah unit per tanggal acara
-          </p>
         </div>
 
         <button
@@ -184,7 +207,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                   {editingBox ? "Penyuntingan Boks" : "Pendaftaran Boks"}
                 </p>
                 <h2 className="font-heading text-2xl text-[#4E3626]">
-                  {editingBox ? `Sunting: ${editingBox.name}` : "Tambah Tipe Boks Baru"}
+                  {editingBox ? `edit: ${editingBox.name}` : "Tambah Tipe Boks Baru"}
                 </h2>
               </div>
               <button
@@ -344,13 +367,23 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                     <span className="text-xs text-[#7B5841]">item</span>
                   </td>
                   <td className="py-4 px-4 text-center">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(box)}
-                      className="text-[11px] uppercase tracking-[0.14em] text-[#4E3626] hover:text-[#2B211A] border-b border-[#4E3626]/40 hover:border-[#4E3626] pb-0.5 transition-colors cursor-pointer"
-                    >
-                      Sunting
-                    </button>
+                    <div className="flex items-center justify-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(box)}
+                        className="text-[11px] uppercase tracking-[0.14em] text-[#4E3626] hover:text-[#2B211A] border-b border-[#4E3626]/40 hover:border-[#4E3626] pb-0.5 transition-colors cursor-pointer"
+                      >
+                        edit
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => setDeleteTarget(box)}
+                        className="text-[11px] uppercase tracking-[0.14em] text-red-700 hover:text-red-950 border-b border-red-300 hover:border-red-700 pb-0.5 transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        Hapus
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
@@ -358,6 +391,22 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
           </tbody>
         </table>
       </div>
+
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title="Hapus Tipe Boks"
+        description={
+          <>
+            Apakah Anda yakin ingin menghapus tipe boks{" "}
+            <span className="font-semibold text-[#4E3626]">
+              &ldquo;{deleteTarget?.name}&rdquo;
+            </span>{" "}?
+          </>
+        }
+        isLoading={isPending}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

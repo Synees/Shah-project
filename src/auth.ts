@@ -1,8 +1,16 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { Role } from "@prisma/client";
+
+class AccountNotFoundError extends CredentialsSignin {
+  code = "account_not_found";
+}
+
+class InvalidCredentialsError extends CredentialsSignin {
+  code = "invalid_credentials";
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -14,7 +22,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          return null;
+          throw new InvalidCredentialsError();
         }
 
         const email = String(credentials.email).toLowerCase().trim();
@@ -23,7 +31,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         });
 
         if (!user || !user.passwordHash) {
-          return null;
+          throw new AccountNotFoundError();
         }
 
         const isValid = await bcrypt.compare(
@@ -32,7 +40,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         );
 
         if (!isValid) {
-          return null;
+          throw new InvalidCredentialsError();
         }
 
         return {
