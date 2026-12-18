@@ -127,7 +127,7 @@ export function OrderFormClient({
 
   if (products.length === 0) {
     return (
-      <div className="border border-[#B8926A]/35 bg-[#F2EBE1]/45 p-10 text-center rounded-[2px] space-y-2">
+      <div className="border border-[#B8926A]/35 bg-[#F2EBE1]/45 p-10 text-center rounded-2xl shadow-[var(--shadow-soft)] space-y-2">
         <p className="font-heading text-2xl text-[#4E3626]">
           Katalog Belum Tersedia
         </p>
@@ -161,7 +161,7 @@ export function OrderFormClient({
             <button
               type="button"
               onClick={addRow}
-              className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-[#4E3626] hover:text-[#2B211A] border border-[#B8926A]/50 hover:border-[#4E3626] px-3 py-1.5 rounded-[2px] font-sans transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-[#4E3626] hover:text-[#2B211A] border border-[#B8926A]/50 hover:border-[#4E3626] px-3.5 py-1.5 rounded-full font-sans transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               Tambah Baris
@@ -175,7 +175,7 @@ export function OrderFormClient({
             return (
               <div
                 key={row.key}
-                className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end border border-[#B8926A]/35 bg-[#FAF7F2] p-4 rounded-[2px]"
+                className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end border border-[#B8926A]/35 bg-[#FAF7F2] p-4 rounded-2xl"
               >
                 <div className="sm:col-span-7 space-y-1.5">
                   <label className="block text-[10px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
@@ -186,7 +186,7 @@ export function OrderFormClient({
                     onChange={(e) =>
                       updateRow(row.key, { productId: e.target.value })
                     }
-                    className="w-full h-10 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans cursor-pointer"
+                    className="w-full h-10 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl px-3 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans cursor-pointer"
                   >
                     {products.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -213,7 +213,7 @@ export function OrderFormClient({
                         quantity: Math.max(1, Math.min(20, Number(e.target.value) || 1)),
                       })
                     }
-                    className="w-full h-10 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3 text-sm text-[#2B211A] tabular-nums outline-none focus:border-[#4E3626] font-sans"
+                    className="w-full h-10 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl px-3 text-sm text-[#2B211A] tabular-nums outline-none focus:border-[#4E3626] font-sans"
                   />
                 </div>
 
@@ -228,7 +228,7 @@ export function OrderFormClient({
                       type="button"
                       onClick={() => removeRow(row.key)}
                       aria-label={`Hapus baris ${idx + 1}`}
-                      className="inline-flex items-center justify-center w-9 h-9 text-red-700 hover:text-red-950 border border-red-200 hover:border-red-400 rounded-[2px] transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center w-9 h-9 text-red-700 hover:text-red-950 border border-red-200 hover:border-red-400 rounded-full transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -255,7 +255,7 @@ export function OrderFormClient({
             required
             value={eventDate}
             onChange={(e) => setEventDate(e.target.value)}
-            className="w-full h-11 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3.5 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
+            className="w-full h-11 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl px-3.5 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
           />
           <p className="text-[11px] text-[#7B5841] font-sans">
             {hasMahar
@@ -271,7 +271,7 @@ export function OrderFormClient({
           </span>
           <div className="grid grid-cols-2 gap-3">
             <label
-              className={`flex items-center gap-2.5 p-3 border rounded-[2px] cursor-pointer transition-colors ${
+              className={`flex items-center gap-2.5 p-3 border rounded-xl cursor-pointer transition-colors ${
                 deliveryMethod === DeliveryMethod.AMBIL_SENDIRI
                   ? "border-[#4E3626] bg-[#F2EBE1]"
                   : "border-[#B8926A]/40 bg-[#FAF7F2]"
@@ -291,7 +291,7 @@ export function OrderFormClient({
             </label>
 
             <label
-              className={`flex items-center gap-2.5 p-3 border rounded-[2px] cursor-pointer transition-colors ${
+              className={`flex items-center gap-2.5 p-3 border rounded-xl cursor-pointer transition-colors ${
                 deliveryMethod === DeliveryMethod.DIANTAR
                   ? "border-[#4E3626] bg-[#F2EBE1]"
                   : "border-[#B8926A]/40 bg-[#FAF7F2]"
@@ -329,7 +329,7 @@ export function OrderFormClient({
             value={deliveryAddress}
             onChange={(e) => setDeliveryAddress(e.target.value)}
             placeholder="Tuliskan alamat lengkap tujuan pengantaran beserta patokan."
-            className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] p-3 text-sm text-[#2B211A] placeholder:text-[#B8926A]/55 outline-none focus:border-[#4E3626] font-sans"
+            className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-3 text-sm text-[#2B211A] placeholder:text-[#8A6A3F]/55 outline-none focus:border-[#4E3626] font-sans"
           />
         </div>
       )}
@@ -347,8 +347,7 @@ export function OrderFormClient({
           rows={3}
           value={customNotes}
           onChange={(e) => setCustomNotes(e.target.value)}
-          placeholder="Tuliskan permintaan palet warna, nama pasangan untuk ukiran mahar, atau detail lainnya."
-          className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] p-3 text-sm text-[#2B211A] placeholder:text-[#B8926A]/55 outline-none focus:border-[#4E3626] font-sans"
+          className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-3 text-sm text-[#2B211A] placeholder:text-[#8A6A3F]/55 outline-none focus:border-[#4E3626] font-sans"
         />
       </div>
 
@@ -371,7 +370,7 @@ export function OrderFormClient({
         <button
           type="submit"
           disabled={isPending}
-          className="h-12 px-8 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-xs uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer disabled:cursor-not-allowed"
+          className="h-12 px-8 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-xs uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed"
         >
           {isPending ? "Mengirim Pengajuan..." : "Ajukan Pemesanan"}
         </button>
