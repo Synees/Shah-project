@@ -320,7 +320,7 @@ export function ProductClient({
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center self-start sm:self-auto h-11 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center self-start sm:self-auto h-11 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer"
         >
           + Tambah Katalog Baru
         </button>
@@ -366,7 +366,7 @@ export function ProductClient({
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1 text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-3 py-1 text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                   isSelected
                     ? "bg-[#4E3626] text-white font-medium"
                     : "text-[#7B5841] hover:text-[#2B211A] hover:bg-[#B8926A]/15"
@@ -382,11 +382,11 @@ export function ProductClient({
       {/* MODAL / DRAWER FORM EDIT & TAMBAH */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px]">
-          <div className="w-full max-w-2xl bg-[#FAF7F2] border border-[#B8926A]/40 rounded-[2px] max-h-[92vh] flex flex-col overflow-hidden">
+          <div className="w-full max-w-2xl bg-[#FAF7F2] border border-[#B8926A]/40 rounded-2xl shadow-[var(--shadow-soft)] max-h-[92vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#B8926A]/30 bg-[#F2EBE1]/70">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#B8926A] font-sans">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#8A6A3F] font-sans">
                   {editingProduct ? "Penyuntingan Katalog" : "Pendaftaran Katalog"}
                 </p>
                 <h2 className="font-heading text-2xl text-[#4E3626]">
@@ -396,7 +396,7 @@ export function ProductClient({
               <button
                 type="button"
                 onClick={closeModal}
-                className="text-xs uppercase tracking-wider text-[#7B5841] hover:text-[#2B211A] font-sans px-2 py-1 rounded-[2px] border border-transparent hover:border-[#B8926A]/40 cursor-pointer"
+                className="text-xs uppercase tracking-wider text-[#7B5841] hover:text-[#2B211A] font-sans px-2 py-1 rounded-xl border border-transparent hover:border-[#B8926A]/40 cursor-pointer"
               >
                 Tutup [x]
               </button>
@@ -421,7 +421,7 @@ export function ProductClient({
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label
-                    className={`flex items-start gap-3 p-3 border rounded-[2px] cursor-pointer transition-colors ${
+                    className={`flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition-colors ${
                       formCategory === ProductCategory.MAHAR
                         ? "border-[#4E3626] bg-[#F2EBE1]"
                         : "border-[#B8926A]/35 bg-transparent hover:bg-[#F2EBE1]/40"
@@ -447,7 +447,7 @@ export function ProductClient({
                   </label>
 
                   <label
-                    className={`flex items-start gap-3 p-3 border rounded-[2px] cursor-pointer transition-colors ${
+                    className={`flex items-start gap-3 p-3 border rounded-xl cursor-pointer transition-colors ${
                       formCategory === ProductCategory.SESERAHAN
                         ? "border-[#4E3626] bg-[#F2EBE1]"
                         : "border-[#B8926A]/35 bg-transparent hover:bg-[#F2EBE1]/40"
@@ -488,7 +488,7 @@ export function ProductClient({
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
                     placeholder="Contoh: Kaelen Terrarium Frame Mahar"
-                    className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3.5 py-2.5 text-sm text-[#2B211A] placeholder:text-[#B8926A]/50 outline-none focus:border-[#4E3626] font-sans transition-colors"
+                    className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl px-3.5 py-2.5 text-sm text-[#2B211A] placeholder:text-[#8A6A3F]/50 outline-none focus:border-[#4E3626] font-sans transition-colors"
                   />
                 </div>
 
@@ -509,7 +509,7 @@ export function ProductClient({
                     value={formPriceStr}
                     onChange={(e) => setFormPriceStr(e.target.value)}
                     placeholder="Contoh: 350000"
-                    className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3.5 py-2.5 text-sm text-[#2B211A] tabular-nums outline-none focus:border-[#4E3626] font-sans transition-colors"
+                    className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl px-3.5 py-2.5 text-sm text-[#2B211A] tabular-nums outline-none focus:border-[#4E3626] font-sans transition-colors"
                   />
                   <p className="text-xs text-[#7B5841] font-sans tabular-nums">
                     Pratinjau: <span className="font-medium text-[#2B211A]">{formatRupiah(Number(formPriceStr) || 0)}</span>
@@ -527,7 +527,7 @@ export function ProductClient({
                   {formCategory === ProductCategory.SESERAHAN ? (
                     <span className="text-red-700">* (Wajib)</span>
                   ) : (
-                    <span className="text-[#B8926A]">(Dinonaktifkan untuk Mahar)</span>
+                    <span className="text-[#8A6A3F]">(Dinonaktifkan untuk Mahar)</span>
                   )}
                 </label>
                 <select
@@ -535,7 +535,7 @@ export function ProductClient({
                   disabled={formCategory === ProductCategory.MAHAR}
                   value={formCategory === ProductCategory.MAHAR ? "" : formBoxTypeId}
                   onChange={(e) => setFormBoxTypeId(e.target.value)}
-                  className={`w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3.5 py-2.5 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans transition-colors ${
+                  className={`w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl px-3.5 py-2.5 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans transition-colors ${
                     formCategory === ProductCategory.MAHAR
                       ? "opacity-50 cursor-not-allowed bg-[#FAF7F2]/60"
                       : "cursor-pointer"
@@ -562,7 +562,7 @@ export function ProductClient({
 
                 <div className="flex flex-col sm:flex-row items-start gap-4">
                   {/* Thumbnail Preview */}
-                  <div className="w-24 h-24 border border-[#B8926A]/40 bg-[#FAF7F2] relative overflow-hidden rounded-[2px] flex items-center justify-center flex-shrink-0">
+                  <div className="w-24 h-24 border border-[#B8926A]/40 bg-[#FAF7F2] relative overflow-hidden rounded-xl flex items-center justify-center flex-shrink-0">
                     {formImageUrl ? (
                       <Image
                         src={formImageUrl}
@@ -573,7 +573,7 @@ export function ProductClient({
                         unoptimized={formImageUrl.startsWith("data:")}
                       />
                     ) : (
-                      <span className="text-[10px] text-[#B8926A] text-center px-2">
+                      <span className="text-[10px] text-[#8A6A3F] text-center px-2">
                         Foto Kosong
                       </span>
                     )}
@@ -594,7 +594,7 @@ export function ProductClient({
                         type="button"
                         disabled={isUploading}
                         onClick={() => fileInputRef.current?.click()}
-                        className="h-9 px-3.5 bg-[#FAF7F2] border border-[#B8926A]/50 hover:border-[#4E3626] text-[11px] uppercase tracking-[0.12em] text-[#4E3626] font-sans rounded-[2px] transition-colors cursor-pointer disabled:cursor-not-allowed"
+                        className="h-9 px-3.5 bg-[#FAF7F2] border border-[#B8926A]/50 hover:border-[#4E3626] text-[11px] uppercase tracking-[0.12em] text-[#4E3626] font-sans rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed"
                       >
                         {isUploading
                           ? uploadStatus || "Memproses..."
@@ -621,7 +621,7 @@ export function ProductClient({
                         value={formImageUrl}
                         onChange={(e) => setFormImageUrl(e.target.value)}
                         placeholder="Atau tempel URL gambar langsung (https://...)"
-                        className="w-full bg-[#FAF7F2] border border-[#B8926A]/40 rounded-[2px] px-3 py-1.5 text-xs text-[#2B211A] placeholder:text-[#B8926A]/50 outline-none focus:border-[#4E3626] font-sans transition-colors"
+                        className="w-full bg-[#FAF7F2] border border-[#B8926A]/40 rounded-full px-3 py-1.5 text-xs text-[#2B211A] placeholder:text-[#8A6A3F]/50 outline-none focus:border-[#4E3626] font-sans transition-colors"
                       />
                       <p className="text-[10px] text-[#7B5841]">
                         File foto otomatis dikompresi ke format WebP (maks 0.25 MB) sebelum diunggah ke cloud storage.
@@ -646,7 +646,7 @@ export function ProductClient({
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder="Deskripsikan material bunga artificial, palet warna, hiasan akrilik, dan dimensi fisik katalog."
-                  className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] p-3 text-sm text-[#2B211A] placeholder:text-[#B8926A]/50 outline-none focus:border-[#4E3626] font-sans transition-colors resize-y"
+                  className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-3 text-sm text-[#2B211A] placeholder:text-[#8A6A3F]/50 outline-none focus:border-[#4E3626] font-sans transition-colors resize-y"
                 />
               </div>
 
@@ -657,7 +657,7 @@ export function ProductClient({
                     type="checkbox"
                     checked={formIsActive}
                     onChange={(e) => setFormIsActive(e.target.checked)}
-                    className="w-4 h-4 accent-[#4E3626] rounded-[2px] cursor-pointer"
+                    className="w-4 h-4 accent-[#4E3626] rounded-xl cursor-pointer"
                   />
                   <span className="text-xs font-sans text-[#2B211A]">
                     Tampilkan katalog ini secara aktif di katalog publik
@@ -671,14 +671,14 @@ export function ProductClient({
                   type="button"
                   onClick={closeModal}
                   disabled={isPending}
-                  className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] hover:text-[#2B211A] font-sans rounded-[2px] transition-colors cursor-pointer"
+                  className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] hover:text-[#2B211A] font-sans rounded-full transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isPending || isUploading}
-                  className="h-10 px-6 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer disabled:cursor-not-allowed"
+                  className="h-10 px-6 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
                   {isPending ? "Menyimpan..." : editingProduct ? "Perbarui Katalog" : "Simpan Katalog"}
                 </button>
@@ -689,7 +689,7 @@ export function ProductClient({
       )}
 
       {/* Tabel Produk Atelier Ledger */}
-      <div className="border border-[#B8926A]/35 bg-[#FAF7F2] overflow-x-auto rounded-[2px]">
+      <div className="border border-[#B8926A]/35 bg-[#FAF7F2] overflow-x-auto rounded-2xl shadow-[var(--shadow-soft)]">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-[#B8926A]/35 bg-[#F2EBE1]/70">
@@ -733,7 +733,7 @@ export function ProductClient({
                 >
                   {/* Foto */}
                   <td className="py-3 px-4">
-                    <div className="w-12 h-12 relative overflow-hidden border border-[#B8926A]/30 rounded-[2px] bg-[#F2EBE1]">
+                    <div className="w-12 h-12 relative overflow-hidden border border-[#B8926A]/30 rounded-full bg-[#F2EBE1]">
                       {prod.imageUrl ? (
                         <Image
                           src={prod.imageUrl}
@@ -744,7 +744,7 @@ export function ProductClient({
                           unoptimized={prod.imageUrl.startsWith("data:")}
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-[9px] text-[#B8926A]">
+                        <div className="w-full h-full flex items-center justify-center text-[9px] text-[#8A6A3F]">
                           N/A
                         </div>
                       )}
@@ -764,7 +764,7 @@ export function ProductClient({
                   {/* Kategori Badge */}
                   <td className="py-3 px-4">
                     <span
-                      className={`inline-block px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] font-sans rounded-[2px] ${
+                      className={`inline-block px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] font-sans rounded-xl ${
                         prod.category === ProductCategory.MAHAR
                           ? "bg-[#7B5841]/15 text-[#4E3626] font-medium"
                           : "bg-[#B8926A]/25 text-[#2B211A] font-medium"
@@ -781,7 +781,7 @@ export function ProductClient({
                         {prod.boxType.name}
                       </span>
                     ) : (
-                      <span className="text-[#B8926A] italic">
+                      <span className="text-[#8A6A3F] italic">
                         Tanpa Boks (Mahar)
                       </span>
                     )}
@@ -798,7 +798,7 @@ export function ProductClient({
                       type="button"
                       disabled={isPending}
                       onClick={() => handleToggleActive(prod)}
-                      className={`px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] font-sans rounded-[2px] border transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] font-sans rounded-xl border transition-colors cursor-pointer ${
                         prod.isActive
                           ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
                           : "bg-stone-100 border-stone-300 text-stone-600 hover:bg-stone-200"
