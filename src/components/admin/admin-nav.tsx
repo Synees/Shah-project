@@ -38,7 +38,7 @@ export function AdminNav({ adminName }: AdminNavProps) {
               <span className="font-heading text-2xl tracking-wide text-[#4E3626] group-hover:text-[#2B211A] transition-colors">
                 Shah Project
               </span>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[#B8926A] font-sans border-l border-[#B8926A]/40 pl-2.5">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-[#8A6A3F] font-sans border-l border-[#B8926A]/40 pl-2.5">
                 Panel Admin
               </span>
             </Link>
@@ -54,10 +54,10 @@ export function AdminNav({ adminName }: AdminNavProps) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`px-3.5 py-1.5 text-[11px] uppercase tracking-[0.16em] font-sans transition-colors rounded-[2px] ${
+                    className={`px-3.5 py-1.5 text-[11px] uppercase tracking-[0.16em] font-sans transition-colors rounded-full ${
                       isActive
-                        ? "text-[#2B211A] font-semibold bg-[#F2EBE1] border-b-2 border-[#4E3626]"
-                        : "text-[#7B5841] hover:text-[#2B211A] hover:bg-[#F2EBE1]/60 border-b-2 border-transparent"
+                        ? "text-[#2B211A] font-semibold bg-[#F2EBE1]"
+                        : "text-[#7B5841] hover:text-[#2B211A] hover:bg-[#F2EBE1]/60"
                     }`}
                   >
                     {item.label}
@@ -72,7 +72,7 @@ export function AdminNav({ adminName }: AdminNavProps) {
             <button
               type="button"
               onClick={handleLogout}
-              className="text-[11px] uppercase tracking-[0.16em] text-[#7B5841] hover:text-[#2B211A] border border-[#B8926A]/40 hover:border-[#4E3626] px-3.5 py-1.5 rounded-[2px] transition-colors font-sans cursor-pointer"
+              className="text-[11px] uppercase tracking-[0.16em] text-[#7B5841] hover:text-[#2B211A] border border-[#B8926A]/40 hover:border-[#4E3626] px-4 py-1.5 rounded-full transition-colors font-sans cursor-pointer"
             >
               Keluar
             </button>
@@ -90,7 +90,7 @@ export function AdminNav({ adminName }: AdminNavProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`whitespace-nowrap px-3 py-1 text-[10px] uppercase tracking-[0.16em] font-sans rounded-[2px] ${
+                className={`whitespace-nowrap px-3 py-1 text-[10px] uppercase tracking-[0.16em] font-sans rounded-full ${
                   isActive
                     ? "text-[#2B211A] font-semibold bg-[#F2EBE1]"
                     : "text-[#7B5841] hover:text-[#2B211A]"
