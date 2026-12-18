@@ -46,7 +46,7 @@ export function ConfirmModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] overflow-hidden transition-transform duration-200 scale-100"
+        className="w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] overflow-hidden transition-transform duration-200 scale-100"
       >
         {/* Header */}
         <div className="px-6 py-4 border-b border-[#B8926A]/30 bg-[#F2EBE1]/70">
@@ -70,7 +70,7 @@ export function ConfirmModal({
               type="button"
               disabled={isLoading}
               onClick={onCancel}
-              className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] hover:text-[#2B211A] border border-[#B8926A]/40 hover:border-[#4E3626] font-sans rounded-[2px] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] hover:text-[#2B211A] border border-[#B8926A]/40 hover:border-[#4E3626] font-sans rounded-full transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               BATAL
             </button>
@@ -78,7 +78,7 @@ export function ConfirmModal({
               type="button"
               disabled={isLoading}
               onClick={onConfirm}
-              className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               {isLoading ? "MENGHAPUS..." : "HAPUS"}
             </button>
