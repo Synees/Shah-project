@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Pinyon_Script, Plus_Jakarta_Sans } from "next/font/google";
+import { Caveat, DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-plus-jakarta-sans",
+  weight: ["400", "500", "600"],
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
-const cormorantGaramond = Cormorant_Garamond({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-cormorant-garamond",
+  weight: "variable",
+  axes: ["SOFT", "opsz"],
+  variable: "--font-fraunces",
   display: "swap",
 });
 
-const pinyonScript = Pinyon_Script({
+const caveat = Caveat({
   subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-pinyon-script",
+  weight: ["600"],
+  variable: "--font-caveat",
   display: "swap",
 });
 
@@ -42,9 +44,9 @@ export default function RootLayout({
       lang="id"
       className={cn(
         "h-full antialiased font-sans",
-        plusJakartaSans.variable,
-        cormorantGaramond.variable,
-        pinyonScript.variable
+        dmSans.variable,
+        fraunces.variable,
+        caveat.variable
       )}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
