@@ -145,7 +145,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Metrik Bersih — Gaya Atelier Ledger */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 border border-[#B8926A]/35 divide-y sm:divide-y-0 sm:divide-x divide-[#B8926A]/35 bg-[#FAF7F2] rounded-[2px]">
+      <div className="grid grid-cols-1 sm:grid-cols-3 border border-[#B8926A]/35 divide-y sm:divide-y-0 sm:divide-x divide-[#B8926A]/35 bg-[#FAF7F2] rounded-2xl shadow-[var(--shadow-soft)] overflow-hidden">
         <div className="p-6">
           <p className="text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] mb-2 font-sans">
             Tipe Boks Seserahan
@@ -201,7 +201,7 @@ export default async function AdminDashboardPage() {
       {/* Layout 2 Kolom Asimetris (7:5) — Editorial Luxury Modern */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Kolom Kiri (7): Antrean Pesanan */}
-        <section className="lg:col-span-7 border border-[#B8926A]/35 bg-[#FAF7F2] rounded-[2px]">
+        <section className="lg:col-span-7 border border-[#B8926A]/35 bg-[#FAF7F2] rounded-2xl shadow-[var(--shadow-soft)] overflow-hidden">
           <div className="px-6 py-5 border-b border-[#B8926A]/30 bg-[#F2EBE1]/55 flex items-center justify-between">
             <div>
               <h2 className="font-heading text-2xl text-[#4E3626] mt-0.5">
@@ -233,7 +233,7 @@ export default async function AdminDashboardPage() {
                         <p className="text-sm font-medium text-[#2B211A] font-sans truncate">
                           {order.user.fullName}
                         </p>
-                        <span className="text-[10px] uppercase tracking-[0.12em] text-[#B8926A] font-sans tabular-nums">
+                        <span className="text-[10px] uppercase tracking-[0.12em] text-[#8A6A3F] font-sans tabular-nums">
                           {order.orderCode}
                         </span>
                       </div>
@@ -261,10 +261,10 @@ export default async function AdminDashboardPage() {
         </section>
 
         {/* Kolom Kanan (5): Penjualan & Stok */}
-        <section className="lg:col-span-5 border border-[#B8926A]/35 bg-[#F2EBE1]/45 rounded-[2px] divide-y divide-[#B8926A]/30">
+        <section className="lg:col-span-5 border border-[#B8926A]/35 bg-[#F2EBE1]/45 rounded-2xl shadow-[var(--shadow-soft)] overflow-hidden divide-y divide-[#B8926A]/30">
           {/* Total Pendapatan */}
           <div className="p-6 space-y-2">
-            <p className="text-[10px] uppercase tracking-[0.18em] text-[#B8926A] font-sans">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[#8A6A3F] font-sans">
               Ringkasan Finansial
             </p>
             <h2 className="font-heading text-2xl text-[#4E3626]">
@@ -292,7 +292,7 @@ export default async function AdminDashboardPage() {
             </div>
 
             {/* Progress Bar CSS */}
-            <div className="w-full h-2 bg-[#B8926A]/20 rounded-[2px] overflow-hidden flex">
+            <div className="w-full h-2 bg-[#B8926A]/20 rounded-full overflow-hidden flex">
               <div
                 style={{ width: `${maharPercent}%` }}
                 className="h-full bg-[#4E3626] transition-all duration-300"

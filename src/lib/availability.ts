@@ -3,6 +3,25 @@ import { formatPureDate, getTodayPureDate, parsePureDate } from "@/lib/time";
 
 export const MAX_BOOKING_MONTHS_AHEAD = 18;
 
+export function getBookingDateBoundsWIB(): { minDate: string; maxDate: string } {
+  const todayWIB = getTodayPureDate();
+  const maxDate = new Date(
+    Date.UTC(
+      todayWIB.getUTCFullYear(),
+      todayWIB.getUTCMonth() + MAX_BOOKING_MONTHS_AHEAD,
+      todayWIB.getUTCDate(),
+      0,
+      0,
+      0,
+      0
+    )
+  );
+  return {
+    minDate: formatPureDate(todayWIB),
+    maxDate: formatPureDate(maxDate),
+  };
+}
+
 export interface PublicBoxAvailabilityItem {
   boxTypeId: string;
   name: string;

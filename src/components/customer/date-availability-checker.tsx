@@ -7,11 +7,15 @@ import type { PublicBoxAvailabilityItem } from "@/lib/availability";
 
 interface DateAvailabilityCheckerProps {
   defaultDate?: string;
+  minDate?: string;
+  maxDate?: string;
   compact?: boolean;
 }
 
 export function DateAvailabilityChecker({
   defaultDate = "",
+  minDate,
+  maxDate,
   compact = false,
 }: DateAvailabilityCheckerProps) {
   const [dateInput, setDateInput] = useState(defaultDate);
@@ -58,13 +62,16 @@ export function DateAvailabilityChecker({
           >
             Tanggal Acara Pernikahan
           </label>
-          <div className="relative">
+          <div className="flex items-center gap-3 h-11 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-full px-4 transition-colors focus-within:border-[#4E3626] focus-within:ring-2 focus-within:ring-[#B8926A]/35">
+            <Calendar className="w-4 h-4 text-[#8A6A3F] flex-shrink-0" aria-hidden="true" />
             <input
               id="availability-event-date"
               type="date"
+              min={minDate}
+              max={maxDate}
               value={dateInput}
               onChange={(e) => setDateInput(e.target.value)}
-              className="w-full h-11 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3.5 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans transition-colors"
+              className="w-full bg-transparent text-sm text-[#2B211A] outline-none font-sans tabular-nums"
             />
           </div>
         </div>
@@ -72,9 +79,9 @@ export function DateAvailabilityChecker({
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed"
         >
-          <Calendar className="w-3.5 h-3.5" />
+          <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
           {isPending ? "Memeriksa..." : "Periksa Ketersediaan"}
         </button>
       </form>
@@ -99,7 +106,7 @@ export function DateAvailabilityChecker({
           </p>
 
           {boxes.length === 0 ? (
-            <p className="text-xs text-[#7B5841] font-sans py-4 border border-[#B8926A]/35 px-4 bg-[#FAF7F2] rounded-[2px]">
+            <p className="text-xs text-[#7B5841] font-sans py-4 border border-[#B8926A]/35 px-4 bg-[#FAF7F2] rounded-3xl">
               Belum ada tipe boks yang terdaftar di studio.
             </p>
           ) : (
@@ -108,7 +115,7 @@ export function DateAvailabilityChecker({
                 compact ? "sm:grid-cols-1" : "sm:grid-cols-3"
               } border border-[#B8926A]/35 divide-y ${
                 compact ? "" : "sm:divide-y-0 sm:divide-x"
-              } divide-[#B8926A]/35 bg-[#FAF7F2] rounded-[2px]`}
+              } divide-[#B8926A]/35 bg-[#FAF7F2] rounded-3xl shadow-[var(--shadow-soft)] overflow-hidden`}
             >
               {boxes.map((box) => (
                 <div
@@ -125,7 +132,7 @@ export function DateAvailabilityChecker({
                   </div>
 
                   <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-[2px] flex-shrink-0 ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-full flex-shrink-0 ${
                       box.isAvailable
                         ? "bg-[#F2EBE1] border-[#B8926A]/50 text-[#4E3626]"
                         : "bg-stone-100 border-stone-300 text-stone-500"

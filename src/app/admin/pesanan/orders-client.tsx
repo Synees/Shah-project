@@ -267,7 +267,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
               key={tab.key}
               type="button"
               onClick={() => setSelectedFilter(tab.key)}
-              className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] font-sans rounded-[2px] transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] font-sans rounded-full transition-colors cursor-pointer ${
                 active
                   ? "bg-[#4E3626] text-white font-medium"
                   : "text-[#7B5841] hover:text-[#2B211A] hover:bg-[#F2EBE1]"
@@ -281,7 +281,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
 
       {/* Daftar Pesanan */}
       {filteredOrders.length === 0 ? (
-        <div className="border border-[#B8926A]/35 bg-[#FAF7F2] p-12 text-center rounded-[2px]">
+        <div className="border border-[#B8926A]/35 bg-[#FAF7F2] p-12 text-center rounded-2xl shadow-[var(--shadow-soft)]">
           <p className="font-heading text-2xl text-[#4E3626]">
             Tidak Ada Pesanan
           </p>
@@ -296,7 +296,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
             return (
               <article
                 key={order.id}
-                className="border border-[#B8926A]/35 bg-[#FAF7F2] rounded-[2px] divide-y divide-[#B8926A]/25"
+                className="border border-[#B8926A]/35 bg-[#FAF7F2] rounded-2xl shadow-[var(--shadow-soft)] divide-y divide-[#B8926A]/25"
               >
                 {/* Header */}
                 <div className="px-6 py-4 bg-[#F2EBE1]/55 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -320,7 +320,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                   </div>
 
                   <span
-                    className={`inline-block self-start sm:self-auto px-3 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-[2px] ${badge.className}`}
+                    className={`inline-block self-start sm:self-auto px-3 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-full ${badge.className}`}
                   >
                     {badge.label}
                   </span>
@@ -403,7 +403,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                                   [order.id]: e.target.value,
                                 }))
                               }
-                              className="h-10 w-48 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3 text-sm text-[#2B211A] tabular-nums outline-none focus:border-[#4E3626] font-sans"
+                              className="h-10 w-48 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-full px-3 text-sm text-[#2B211A] tabular-nums outline-none focus:border-[#4E3626] font-sans"
                             />
                           </div>
                         ) : (
@@ -420,7 +420,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                               setRejectReason("");
                               setRejectModal({ type: "order", order });
                             }}
-                            className="h-10 px-4 border border-red-300 text-red-700 hover:bg-red-50 text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer"
+                            className="h-10 px-4 border border-red-300 text-red-700 hover:bg-red-50 text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer"
                           >
                             Tolak Pesanan
                           </button>
@@ -428,7 +428,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                             type="button"
                             disabled={isPending}
                             onClick={() => handleApproveOrder(order)}
-                            className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer"
+                            className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer"
                           >
                             Setujui &amp; Kunci Kuota
                           </button>
@@ -468,7 +468,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                                   paymentId: order.lastPayment!.id,
                                 });
                               }}
-                              className="h-10 px-4 border border-red-300 text-red-700 hover:bg-red-50 text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer"
+                              className="h-10 px-4 border border-red-300 text-red-700 hover:bg-red-50 text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer"
                             >
                               Tolak Bukti
                             </button>
@@ -482,7 +482,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                                   paymentId: order.lastPayment!.id,
                                 })
                               }
-                              className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer"
+                              className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer"
                             >
                               Verifikasi Pembayaran
                             </button>
@@ -512,7 +512,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                               onClick={() =>
                                 setConfirmAction({ type: "approveCancel", order })
                               }
-                              className="h-9 px-4 border border-red-300 bg-[#FAF7F2] text-red-700 hover:bg-red-50 text-[11px] uppercase tracking-[0.12em] font-sans rounded-[2px] cursor-pointer flex-shrink-0"
+                              className="h-9 px-4 border border-red-300 bg-[#FAF7F2] text-red-700 hover:bg-red-50 text-[11px] uppercase tracking-[0.12em] font-sans rounded-full cursor-pointer flex-shrink-0"
                             >
                               Setujui Pembatalan
                             </button>
@@ -526,7 +526,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                             onClick={() =>
                               setConfirmAction({ type: "complete", order })
                             }
-                            className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer"
+                            className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer"
                           >
                             Tandai Selesai
                           </button>
@@ -549,7 +549,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] p-5 space-y-4"
+            className="w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-5 space-y-4"
           >
             <div className="flex items-center justify-between border-b border-[#B8926A]/30 pb-3">
               <h3 className="font-heading text-2xl text-[#4E3626]">
@@ -563,7 +563,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                 Tutup [x]
               </button>
             </div>
-            <div className="relative aspect-[4/5] w-full bg-[#F2EBE1] border border-[#B8926A]/30 rounded-[2px] overflow-hidden">
+            <div className="relative aspect-[4/5] w-full bg-[#F2EBE1] border border-[#B8926A]/30 rounded-xl overflow-hidden">
               <Image
                 src={previewProofUrl}
                 alt="Bukti Pembayaran"
@@ -585,7 +585,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
           <form
             onSubmit={handleRejectSubmit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] p-6 space-y-5"
+            className="w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-6 space-y-5"
           >
             <h3 className="font-heading text-2xl text-[#4E3626]">
               {rejectModal.type === "order"
@@ -602,7 +602,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="Tuliskan alasan penolakan yang jelas untuk klien."
-                className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] p-3 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
+                className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-3 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
               />
             </div>
             <div className="flex justify-end gap-3 pt-2">
@@ -616,7 +616,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
               <button
                 type="submit"
                 disabled={isPending}
-                className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] cursor-pointer"
+                className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full cursor-pointer"
               >
                 {isPending ? "Memproses..." : "Kirim Penolakan"}
               </button>

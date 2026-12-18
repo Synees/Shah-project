@@ -89,7 +89,7 @@ function LoginForm() {
         </div>
 
         {/* Catatan studio */}
-        <p className="font-sans text-xs text-[#B8926A] tracking-wide">
+        <p className="font-sans text-xs text-[#8A6A3F] tracking-wide">
           Katalog Mahar & Seserahan
         </p>
       </aside>
@@ -158,7 +158,7 @@ function LoginForm() {
                 required
                 autoComplete="email"
                 placeholder="nama@email.com"
-                className="w-full bg-transparent border border-[#B8926A]/45 rounded-[2px] px-3 py-3 text-sm text-[#2B211A] placeholder:text-[#B8926A]/50 outline-none focus:border-[#4E3626] transition-colors font-sans"
+                className="w-full bg-transparent border border-[#B8926A]/45 rounded-xl px-3.5 py-3 text-sm text-[#2B211A] placeholder:text-[#8A6A3F]/50 outline-none focus:border-[#4E3626] transition-colors font-sans"
               />
             </div>
 
@@ -177,7 +177,7 @@ function LoginForm() {
                 required
                 autoComplete="current-password"
                 placeholder="••••••••"
-                className="w-full bg-transparent border border-[#B8926A]/45 rounded-[2px] px-3 py-3 text-sm text-[#2B211A] placeholder:text-[#B8926A]/50 outline-none focus:border-[#4E3626] transition-colors font-sans"
+                className="w-full bg-transparent border border-[#B8926A]/45 rounded-xl px-3.5 py-3 text-sm text-[#2B211A] placeholder:text-[#8A6A3F]/50 outline-none focus:border-[#4E3626] transition-colors font-sans"
               />
             </div>
 
@@ -185,7 +185,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={pending}
-              className="w-full h-12 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white font-sans font-medium text-xs tracking-[0.12em] uppercase rounded-[2px] transition-colors mt-2 cursor-pointer disabled:cursor-not-allowed"
+              className="w-full h-12 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white font-sans font-medium text-xs tracking-[0.12em] uppercase rounded-full transition-colors mt-2 cursor-pointer disabled:cursor-not-allowed"
             >
               {pending ? "Memproses..." : "Masuk"}
             </button>

@@ -44,14 +44,14 @@ export default async function PesanPage({ searchParams }: PesanPageProps) {
   return (
     <div className="max-w-4xl mx-auto px-6 sm:px-10 py-14 sm:py-20 space-y-10">
       <div className="border-b border-[#B8926A]/30 pb-6 space-y-2">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-[#B8926A] font-sans">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-[#8A6A3F] font-sans">
           Formulir Pengajuan
         </p>
         <h1 className="font-heading text-4xl sm:text-5xl text-[#4E3626] tracking-wide">
           Ajukan Pemesanan
         </h1>
         <p className="text-sm text-[#6E5A4B] font-sans">
-          Lengkapi pilihan koleksi, tanggal acara, serta metode serah terima untuk ditinjau oleh tim studio.
+          Lengkapi pilihan koleksi, tanggal acara, serta metode serah terima.
         </p>
       </div>
 

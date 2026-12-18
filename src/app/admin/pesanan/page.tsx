@@ -91,7 +91,7 @@ export default async function AdminOrdersPage() {
   return (
     <div className="space-y-8">
       <div className="border-b border-[#B8926A]/30 pb-6">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-[#B8926A] mb-1 font-sans">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-[#8A6A3F] mb-1 font-sans">
           Operasional Studio
         </p>
         <h1 className="font-heading text-3xl sm:text-4xl text-[#4E3626] tracking-wide">

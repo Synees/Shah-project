@@ -5,17 +5,19 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-plus-jakarta-sans);
-  --font-heading: var(--font-cormorant-garamond);
-  --font-serif: var(--font-cormorant-garamond);
-  --font-script: var(--font-pinyon-script);
+  --font-sans: var(--font-dm-sans);
+  --font-heading: var(--font-fraunces);
+  --font-serif: var(--font-fraunces);
+  --font-script: var(--font-caveat);
 
   --color-bg-primary: var(--bg-primary);
   --color-bg-secondary: var(--bg-secondary);
   --color-brand-primary: var(--brand-primary);
   --color-brand-dark: var(--brand-dark);
   --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-text: var(--brand-accent-text);
   --color-text-primary: var(--text-primary);
+  --shadow-soft: var(--shadow-soft);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -63,8 +65,10 @@
   --bg-secondary: #F2EBE1;    /* Soft Champagne */
   --brand-primary: #7B5841;   /* Earthy Bronze / Mocha */
   --brand-dark: #4E3626;      /* Deep Espresso */
-  --brand-accent: #B8926A;    /* Muted Gold */
+  --brand-accent: #B8926A;    /* Muted Gold (garis & dekorasi) */
+  --brand-accent-text: #8A6A3F; /* Muted Bronze (teks & ikon kecil aksen) */
   --text-primary: #2B211A;    /* Charcoal Espresso */
+  --shadow-soft: 0 6px 24px rgba(78, 54, 38, 0.06);
 
   /* UI & Component Mapping */
   --background: var(--bg-primary);
@@ -90,7 +94,7 @@
   --chart-3: #4E3626;
   --chart-4: #D4B996;
   --chart-5: #2B211A;
-  --radius: 0.625rem;
+  --radius: 1rem;
   --sidebar: var(--bg-secondary);
   --sidebar-foreground: var(--text-primary);
   --sidebar-primary: var(--brand-primary);
@@ -136,14 +140,26 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+    font-synthesis: none;
   }
   h1, h2, h3, h4 {
-    @apply font-heading;
+    @apply font-heading font-normal;
+    font-variation-settings: "SOFT" 100, "opsz" 72;
   }
   :focus-visible {
     outline: 2px solid #B8926A;
     outline-offset: 2px;
   }
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
