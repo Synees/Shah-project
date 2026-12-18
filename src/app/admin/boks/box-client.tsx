@@ -163,7 +163,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center self-start sm:self-auto h-11 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center self-start sm:self-auto h-11 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer"
         >
           + Tambah Tipe Boks
         </button>
@@ -199,11 +199,11 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
       {/* MODAL / DRAWER TAMBAH & EDIT BOKS */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px]">
-          <div className="w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/40 rounded-[2px] max-h-[92vh] flex flex-col overflow-hidden">
+          <div className="w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/40 rounded-2xl shadow-[var(--shadow-soft)] max-h-[92vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#B8926A]/30 bg-[#F2EBE1]/70">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#B8926A] font-sans">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#8A6A3F] font-sans">
                   {editingBox ? "Penyuntingan Boks" : "Pendaftaran Boks"}
                 </p>
                 <h2 className="font-heading text-2xl text-[#4E3626]">
@@ -213,7 +213,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
               <button
                 type="button"
                 onClick={closeModal}
-                className="text-xs uppercase tracking-wider text-[#7B5841] hover:text-[#2B211A] font-sans px-2 py-1 rounded-[2px] border border-transparent hover:border-[#B8926A]/40 cursor-pointer"
+                className="text-xs uppercase tracking-wider text-[#7B5841] hover:text-[#2B211A] font-sans px-2 py-1 rounded-xl border border-transparent hover:border-[#B8926A]/40 cursor-pointer"
               >
                 Tutup [x]
               </button>
@@ -245,7 +245,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="Contoh: Hexagonal Glass Box"
-                  className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3.5 py-2.5 text-sm text-[#2B211A] placeholder:text-[#B8926A]/50 outline-none focus:border-[#4E3626] font-sans transition-colors"
+                  className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl px-3.5 py-2.5 text-sm text-[#2B211A] placeholder:text-[#8A6A3F]/50 outline-none focus:border-[#4E3626] font-sans transition-colors"
                 />
               </div>
 
@@ -266,7 +266,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                     value={formTotalQuotaStr}
                     onChange={(e) => setFormTotalQuotaStr(e.target.value)}
                     placeholder="10"
-                    className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] px-3.5 py-2.5 pr-16 text-sm text-[#2B211A] tabular-nums outline-none focus:border-[#4E3626] font-sans transition-colors"
+                    className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl px-3.5 py-2.5 pr-16 text-sm text-[#2B211A] tabular-nums outline-none focus:border-[#4E3626] font-sans transition-colors"
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[#7B5841] font-sans pointer-events-none">
                     unit
@@ -291,7 +291,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder="Dimensi fisik, material kaca, aksen kuningan, jenis engsel, dsb."
-                  className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] p-3 text-sm text-[#2B211A] placeholder:text-[#B8926A]/50 outline-none focus:border-[#4E3626] font-sans transition-colors resize-y"
+                  className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-3 text-sm text-[#2B211A] placeholder:text-[#8A6A3F]/50 outline-none focus:border-[#4E3626] font-sans transition-colors resize-y"
                 />
               </div>
 
@@ -301,14 +301,14 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
                   type="button"
                   onClick={closeModal}
                   disabled={isPending}
-                  className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] hover:text-[#2B211A] font-sans rounded-[2px] transition-colors cursor-pointer"
+                  className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] hover:text-[#2B211A] font-sans rounded-full transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="h-10 px-6 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer disabled:cursor-not-allowed"
+                  className="h-10 px-6 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
                   {isPending ? "Menyimpan..." : editingBox ? "Perbarui Boks" : "Simpan Tipe Boks"}
                 </button>
@@ -319,7 +319,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
       )}
 
       {/* Tabel Atelier Ledger */}
-      <div className="border border-[#B8926A]/35 bg-[#FAF7F2] overflow-x-auto rounded-[2px]">
+      <div className="border border-[#B8926A]/35 bg-[#FAF7F2] overflow-x-auto rounded-2xl shadow-[var(--shadow-soft)]">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-[#B8926A]/35 bg-[#F2EBE1]/70">
