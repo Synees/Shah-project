@@ -55,15 +55,12 @@ export function CustomerFooter() {
     : null;
 
   return (
-    <footer className="bg-[#F2EBE1]/65 border-t border-[#B8926A]/35 mt-auto">
-      <div className="max-w-7xl mx-auto px-6 sm:px-10 py-14 space-y-10">
+    <footer className="bg-[#4E3626] text-[#FAF7F2] border-t border-[#B8926A]/45 rounded-t-[2.5rem] md:rounded-t-[4rem] -mt-8 md:-mt-12 relative z-10">
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 pt-16 pb-14 space-y-10">
         {/* Wordmark */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <p className="font-heading text-4xl sm:text-5xl text-[#4E3626] tracking-wide">
+          <p className="font-heading font-normal text-4xl sm:text-5xl text-[#FAF7F2] tracking-wide">
             Shah Project
-          </p>
-          <p className="text-xs text-[#7B5841] font-sans">
-            Perangkaian Mahar &amp; Boks Seserahan
           </p>
         </div>
 
@@ -73,31 +70,31 @@ export function CustomerFooter() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           {/* Tautan Navigasi */}
           <div className="md:col-span-5 space-y-3">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
+            <p className="text-[11px] uppercase tracking-[0.16em] text-[#D4B996] font-sans">
               Navigasi
             </p>
             <nav aria-label="Navigasi kaki halaman" className="flex flex-wrap gap-x-6 gap-y-2">
               <Link
                 href="/"
-                className="text-xs text-[#4E3626] hover:text-[#2B211A] font-sans"
+                className="text-xs text-[#FAF7F2]/90 hover:text-white font-sans transition-colors"
               >
                 Beranda
               </Link>
               <Link
                 href="/#tentang"
-                className="text-xs text-[#4E3626] hover:text-[#2B211A] font-sans"
+                className="text-xs text-[#FAF7F2]/90 hover:text-white font-sans transition-colors"
               >
                 Tentang
               </Link>
               <Link
                 href="/#layanan"
-                className="text-xs text-[#4E3626] hover:text-[#2B211A] font-sans"
+                className="text-xs text-[#FAF7F2]/90 hover:text-white font-sans transition-colors"
               >
                 Layanan
               </Link>
               <Link
                 href="/katalog"
-                className="text-xs text-[#4E3626] hover:text-[#2B211A] font-sans"
+                className="text-xs text-[#FAF7F2]/90 hover:text-white font-sans transition-colors"
               >
                 Katalog
               </Link>
@@ -106,23 +103,23 @@ export function CustomerFooter() {
 
           {/* Blok Kontak */}
           <div className="md:col-span-7 space-y-3">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
+            <p className="text-[11px] uppercase tracking-[0.16em] text-[#D4B996] font-sans">
               Kontak Studio
             </p>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-[#2B211A] font-sans">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-sans">
               {whatsappHref ? (
                 <a
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Hubungi Studio via WhatsApp"
-                  className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#B8926A]/45 hover:border-[#4E3626] bg-[#FAF7F2] text-[#4E3626] hover:text-[#2B211A] rounded-[2px] transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#B8926A]/55 hover:border-[#FAF7F2] bg-[#FAF7F2]/10 hover:bg-[#FAF7F2]/20 text-[#FAF7F2] rounded-full transition-colors"
                 >
-                  <WhatsAppIcon className="w-4 h-4 text-[#4E3626]" />
+                  <WhatsAppIcon className="w-4 h-4 text-[#FAF7F2]" />
                   <span>WhatsApp</span>
                 </a>
               ) : (
-                <span className="text-[#7B5841]">Kontak studio segera tersedia</span>
+                <span className="text-[#F2EBE1]/75">Kontak studio segera tersedia</span>
               )}
 
               {hasInstagram && (
@@ -131,9 +128,9 @@ export function CustomerFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Instagram @${instagramClean}`}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#B8926A]/45 hover:border-[#4E3626] bg-[#FAF7F2] text-[#4E3626] hover:text-[#2B211A] rounded-[2px] transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#B8926A]/55 hover:border-[#FAF7F2] bg-[#FAF7F2]/10 hover:bg-[#FAF7F2]/20 text-[#FAF7F2] rounded-full transition-colors"
                 >
-                  <InstagramIcon className="w-4 h-4 text-[#4E3626]" />
+                  <InstagramIcon className="w-4 h-4 text-[#FAF7F2]" />
                   <span>@{instagramClean}</span>
                 </a>
               )}
@@ -144,9 +141,9 @@ export function CustomerFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Lokasi Studio: ${siteConfig.studioAddress}`}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#B8926A]/45 hover:border-[#4E3626] bg-[#FAF7F2] text-[#4E3626] hover:text-[#2B211A] rounded-[2px] transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#B8926A]/55 hover:border-[#FAF7F2] bg-[#FAF7F2]/10 hover:bg-[#FAF7F2]/20 text-[#FAF7F2] rounded-full transition-colors"
                 >
-                  <MapPin className="w-4 h-4 text-[#4E3626] flex-shrink-0" />
+                  <MapPin className="w-4 h-4 text-[#FAF7F2] flex-shrink-0" />
                   <span>{siteConfig.studioAddress}</span>
                 </a>
               )}
