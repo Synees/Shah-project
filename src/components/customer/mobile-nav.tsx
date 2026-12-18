@@ -39,7 +39,7 @@ export function MobileNav({ links, isLoggedIn, signOutAction }: MobileNavProps) 
         aria-controls="mobile-customer-menu"
         aria-label={isOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex items-center justify-center w-10 h-10 border border-[#B8926A]/45 rounded-[2px] text-[#4E3626] hover:border-[#4E3626] transition-colors cursor-pointer"
+        className="inline-flex items-center justify-center w-10 h-10 border border-[#B8926A]/45 rounded-full text-[#4E3626] hover:border-[#4E3626] transition-colors cursor-pointer"
       >
         {isOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
       </button>
@@ -67,7 +67,7 @@ export function MobileNav({ links, isLoggedIn, signOutAction }: MobileNavProps) 
               <form action={signOutAction}>
                 <button
                   type="submit"
-                  className="w-full h-10 border border-[#B8926A]/50 hover:border-[#4E3626] text-[#4E3626] text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer"
+                  className="w-full h-10 border border-[#B8926A]/50 hover:border-[#4E3626] text-[#4E3626] text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer"
                 >
                   Keluar
                 </button>
@@ -76,7 +76,7 @@ export function MobileNav({ links, isLoggedIn, signOutAction }: MobileNavProps) 
               <Link
                 href="/login"
                 onClick={() => setIsOpen(false)}
-                className="inline-flex items-center justify-center w-full h-10 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors"
+                className="inline-flex items-center justify-center w-full h-10 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors"
               >
                 Masuk
               </Link>

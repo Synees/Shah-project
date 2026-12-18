@@ -33,9 +33,11 @@ export async function CustomerNavbar() {
           <Image
             src="/images/logo-shah.png"
             alt="Shah Project"
-            width={36}
-            height={36}
-            className="object-contain"
+            width={32}
+            height={44}
+            sizes="44px"
+            className="h-11 w-auto object-contain"
+            priority
           />
           <span className="font-heading text-2xl tracking-wide">
             Shah Project
@@ -64,7 +66,7 @@ export async function CustomerNavbar() {
             <form action={handleSignOut}>
               <button
                 type="submit"
-                className="h-9 px-4 border border-[#B8926A]/50 hover:border-[#4E3626] text-[#4E3626] hover:text-[#2B211A] text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer"
+                className="h-9 px-4 border border-[#B8926A]/50 hover:border-[#4E3626] text-[#4E3626] hover:text-[#2B211A] text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer"
               >
                 Keluar
               </button>
@@ -72,7 +74,7 @@ export async function CustomerNavbar() {
           ) : (
             <Link
               href="/login"
-              className="inline-flex items-center justify-center h-9 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors"
+              className="inline-flex items-center justify-center h-10 px-6 bg-[#4E3626] hover:bg-[#2B211A] text-white text-xs font-semibold uppercase tracking-[0.16em] font-sans rounded-full shadow-[var(--shadow-soft)] transition-colors"
             >
               Masuk
             </Link>
