@@ -6,15 +6,17 @@ Tech Stack: Next.js (App Router, TypeScript, src/), Tailwind CSS, shadcn/ui (Bas
 Skema database: sumber kebenaran adalah prisma/schema.prisma. Jangan dibuat ulang atau ditimpa.
 2. Design System (selaras dengan public/images/logo-shah.png)
 Kuota boks dihitung per tanggal acara yang sama dan satu-satunya sumber hitungnya adalah src/lib/quota.ts.
-Nuansa: Warm Editorial Luxury / Modern Botanical Wedding.
+Nuansa: Warm Artisanal Boutique / Modern Botanical Wedding.
 Palet warna:
 --bg-primary: #FAF7F2 (Warm Ivory)
 --bg-secondary: #F2EBE1 (Soft Champagne)
 --brand-primary: #7B5841 (Earthy Bronze / Mocha)
 --brand-dark: #4E3626 (Deep Espresso)
---brand-accent: #B8926A (Muted Gold)
+--brand-accent: #B8926A (Muted Gold untuk garis & dekorasi)
+--brand-accent-text: #8A6A3F (Muted Bronze untuk teks & ikon kecil beraksen, kontras WCAG AA)
 --text-primary: #2B211A (Charcoal Espresso)
-Tipografi (Google Fonts): Cormorant Garamond (heading), Pinyon Script (aksen subjudul), Plus Jakarta Sans (body & UI transaksi).
+Tipografi (Google Fonts): Fraunces (judul, variable dengan sumbu SOFT & opsz), DM Sans (isi & UI), Caveat (aksen singkat 1–2 kata).
+Sistem bentuk & bayangan: sudut melengkung hangat (kartu publik rounded-3xl, foto showcase arch rounded-t-full rasio 3/4, tombol rounded-full, input rounded-2xl / rounded-xl di transaksi & admin), serta bayangan hangat tipis (--shadow-soft: 0 6px 24px rgba(78, 54, 38, 0.06)).
 3. Aturan Bisnis & Validasi Server Wajib
 3.1 Otorisasi
 Registrasi 4 kolom: fullName, whatsapp, email, password. Role: CUSTOMER dan ADMIN.
