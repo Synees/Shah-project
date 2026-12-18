@@ -194,7 +194,7 @@ export function CustomerOrdersClient({
 
   if (orders.length === 0) {
     return (
-      <div className="border border-[#B8926A]/35 bg-[#F2EBE1]/45 p-12 text-center rounded-[2px] space-y-2">
+      <div className="border border-[#B8926A]/35 bg-[#F2EBE1]/45 p-12 text-center rounded-2xl shadow-[var(--shadow-soft)] space-y-2">
         <p className="font-heading text-2xl text-[#4E3626]">
           Belum Ada Pesanan
         </p>
@@ -234,7 +234,7 @@ export function CustomerOrdersClient({
           return (
             <article
               key={order.id}
-              className="border border-[#B8926A]/35 bg-[#FAF7F2] rounded-[2px] divide-y divide-[#B8926A]/25"
+              className="border border-[#B8926A]/35 bg-[#FAF7F2] rounded-2xl shadow-[var(--shadow-soft)] overflow-hidden divide-y divide-[#B8926A]/25"
             >
               {/* Header */}
               <div className="px-6 py-4 bg-[#F2EBE1]/55 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -321,7 +321,7 @@ export function CustomerOrdersClient({
                   )}
 
                   {canUploadProof && (
-                    <div className="border border-[#B8926A]/35 bg-[#F2EBE1]/45 p-4 rounded-[2px] space-y-3">
+                    <div className="border border-[#B8926A]/35 bg-[#F2EBE1]/45 p-4 rounded-2xl space-y-3">
                       {order.paymentDeadlineStr && (
                         <p className="text-xs text-[#4E3626] font-sans font-medium">
                           Batas waktu pembayaran: {order.paymentDeadlineStr}
@@ -370,7 +370,7 @@ export function CustomerOrdersClient({
                       </div>
 
                       <div>
-                        <label className="inline-flex items-center gap-2 h-10 px-4 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-[2px] transition-colors cursor-pointer">
+                        <label className="inline-flex items-center gap-2 h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer">
                           <Upload className="w-3.5 h-3.5" />
                           {uploadingOrderId === order.id
                             ? "Mengunggah Bukti..."
@@ -437,7 +437,7 @@ export function CustomerOrdersClient({
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="Alasan pembatalan (opsional)"
-                className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-[2px] p-2.5 text-xs text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
+                className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-2.5 text-xs text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
               />
             )}
           </div>
