@@ -143,9 +143,6 @@ export default async function CustomerHomePage() {
       >
         <div className="max-w-7xl mx-auto px-6 sm:px-10 space-y-8">
           <div className="max-w-2xl space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-[#8A6A3F] font-sans">
-              Ketersediaan Studio
-            </p>
             <h2 className="font-heading font-normal text-[clamp(1.85rem,3.5vw,2.75rem)] leading-[1.1] text-[#4E3626]">
               Periksa Kuota Boks Seserahan
             </h2>
@@ -304,7 +301,7 @@ export default async function CustomerHomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-3">
               <p className="text-[11px] uppercase tracking-[0.18em] text-[#8A6A3F] font-sans">
-                Tentang Studio
+                Tentang Kami
               </p>
               <h2 className="font-heading font-normal text-[clamp(1.85rem,3.5vw,2.75rem)] leading-[1.1] text-[#4E3626]">
                 Dirangkai dengan Ketelitian &amp; Keselarasan
