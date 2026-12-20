@@ -12,6 +12,7 @@ import {
   approveCancelAdminAction,
   approveOrderAdminAction,
   completeOrderAdminAction,
+  rejectCancelAdminAction,
   rejectOrderAdminAction,
   rejectPaymentAdminAction,
   verifyPaymentAdminAction,
@@ -55,6 +56,9 @@ export interface AdminOrderView {
   rejectionReason: string | null;
   cancelRequestedAtStr: string | null;
   cancelRequestReason: string | null;
+  cancelRequestRejectedAtStr: string | null;
+  cancelRequestRejectionNote: string | null;
+  needsRefund: boolean;
   items: AdminOrderItemView[];
   lastPayment: AdminPaymentView | null;
 }
@@ -119,7 +123,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
   const [selectedFilter, setSelectedFilter] = useState<FilterTab>("SEMUA");
   const [shippingInputs, setShippingInputs] = useState<Record<string, string>>({});
   const [rejectModal, setRejectModal] = useState<{
-    type: "order" | "payment";
+    type: "order" | "payment" | "cancelRequest";
     order: AdminOrderView;
     paymentId?: string;
   } | null>(null);
@@ -166,17 +170,21 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
       const res =
         rejectModal.type === "order"
           ? await rejectOrderAdminAction(rejectModal.order.id, rejectReason)
-          : await rejectPaymentAdminAction(
+          : rejectModal.type === "payment"
+          ? await rejectPaymentAdminAction(
               rejectModal.order.id,
               rejectModal.paymentId ?? "",
               rejectReason
-            );
+            )
+          : await rejectCancelAdminAction(rejectModal.order.id, rejectReason);
 
       if (res.ok) {
         setSuccess(
           rejectModal.type === "order"
             ? `Pesanan ${rejectModal.order.orderCode} telah ditolak.`
-            : `Bukti pembayaran untuk ${rejectModal.order.orderCode} ditolak.`
+            : rejectModal.type === "payment"
+            ? `Bukti pembayaran untuk ${rejectModal.order.orderCode} ditolak.`
+            : `Permintaan pembatalan untuk ${rejectModal.order.orderCode} ditolak.`
         );
         setRejectModal(null);
         setRejectReason("");
@@ -319,11 +327,25 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                     </p>
                   </div>
 
-                  <span
-                    className={`inline-block self-start sm:self-auto px-3 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-full ${badge.className}`}
-                  >
-                    {badge.label}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    {order.status === OrderStatus.DIPROSES &&
+                      order.cancelRequestedAtStr &&
+                      !order.cancelRequestRejectedAtStr && (
+                        <span className="inline-block px-3 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-full bg-amber-50 border-amber-300 text-amber-900">
+                          Ada permintaan pembatalan
+                        </span>
+                      )}
+                    {order.needsRefund && (
+                      <span className="inline-block px-3 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-full bg-red-50 border-red-300 text-red-800">
+                        Refund belum dilakukan
+                      </span>
+                    )}
+                    <span
+                      className={`inline-block px-3 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-full ${badge.className}`}
+                    >
+                      {badge.label}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Detail Item & Pengiriman */}
@@ -493,40 +515,77 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                     {/* Status: DIPROSES */}
                     {order.status === OrderStatus.DIPROSES && (
                       <div className="space-y-3">
-                        {order.cancelRequestedAtStr && (
-                          <div className="p-3 bg-[#F2EBE1] border-l-2 border-[#B8926A] text-xs text-[#4E3626] font-sans flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                              <p className="font-medium">
-                                Klien mengajukan pembatalan pada{" "}
-                                {order.cancelRequestedAtStr}
-                              </p>
-                              {order.cancelRequestReason && (
-                                <p className="text-[#6E5A4B] mt-0.5">
-                                  Alasan: {order.cancelRequestReason}
+                        {order.cancelRequestedAtStr &&
+                          !order.cancelRequestRejectedAtStr && (
+                            <div className="p-3 bg-[#F2EBE1] border-l-2 border-[#B8926A] text-xs text-[#4E3626] font-sans flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div>
+                                <p className="font-medium">
+                                  Klien mengajukan pembatalan pada{" "}
+                                  {order.cancelRequestedAtStr}
                                 </p>
-                              )}
+                                {order.cancelRequestReason && (
+                                  <p className="text-[#6E5A4B] mt-0.5">
+                                    Alasan: {order.cancelRequestReason}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2 flex-shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() => {
+                                    setRejectReason("");
+                                    setRejectModal({
+                                      type: "cancelRequest",
+                                      order,
+                                    });
+                                  }}
+                                  className="h-9 px-4 border border-[#B8926A]/55 bg-[#FAF7F2] text-[#4E3626] hover:border-[#4E3626] text-[11px] uppercase tracking-[0.12em] font-sans rounded-full cursor-pointer"
+                                >
+                                  Tolak Permintaan
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() =>
+                                    setConfirmAction({
+                                      type: "approveCancel",
+                                      order,
+                                    })
+                                  }
+                                  className="h-9 px-4 border border-red-300 bg-[#FAF7F2] text-red-700 hover:bg-red-50 text-[11px] uppercase tracking-[0.12em] font-sans rounded-full cursor-pointer"
+                                >
+                                  Setujui Pembatalan
+                                </button>
+                              </div>
                             </div>
-                            <button
-                              type="button"
-                              disabled={isPending}
-                              onClick={() =>
-                                setConfirmAction({ type: "approveCancel", order })
-                              }
-                              className="h-9 px-4 border border-red-300 bg-[#FAF7F2] text-red-700 hover:bg-red-50 text-[11px] uppercase tracking-[0.12em] font-sans rounded-full cursor-pointer flex-shrink-0"
-                            >
-                              Setujui Pembatalan
-                            </button>
-                          </div>
+                          )}
+
+                        {order.cancelRequestRejectedAtStr && (
+                          <p className="text-xs text-[#6E5A4B] bg-[#F2EBE1]/50 border-l-2 border-[#B8926A] p-3 font-sans">
+                            Permintaan pembatalan telah ditolak pada{" "}
+                            {order.cancelRequestRejectedAtStr}
+                            {order.cancelRequestRejectionNote
+                              ? ` (${order.cancelRequestRejectionNote})`
+                              : ""}
+                            .
+                          </p>
                         )}
 
                         <div className="flex justify-end">
                           <button
                             type="button"
-                            disabled={isPending}
+                            disabled={
+                              isPending ||
+                              Boolean(
+                                order.cancelRequestedAtStr &&
+                                  !order.cancelRequestRejectedAtStr
+                              )
+                            }
                             onClick={() =>
                               setConfirmAction({ type: "complete", order })
                             }
-                            className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer"
+                            className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed"
                           >
                             Tandai Selesai
                           </button>
@@ -590,7 +649,9 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
             <h3 className="font-heading text-2xl text-[#4E3626]">
               {rejectModal.type === "order"
                 ? `Tolak Pesanan ${rejectModal.order.orderCode}`
-                : `Tolak Bukti ${rejectModal.order.orderCode}`}
+                : rejectModal.type === "payment"
+                ? `Tolak Bukti ${rejectModal.order.orderCode}`
+                : `Tolak Pembatalan ${rejectModal.order.orderCode}`}
             </h3>
             <div className="space-y-1.5">
               <label className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
