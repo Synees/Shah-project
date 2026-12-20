@@ -109,9 +109,11 @@ model Order {
   cancelledAt                 DateTime?
   cancelledBy                 CancelledBy?
   cancelReason                String?   @db.Text
-  cancelRequestedAt           DateTime? // diisi customer saat status DIPROSES; kosongkan jika ditolak admin
+  cancelRequestedAt           DateTime? // diisi customer saat status DIPROSES
   cancelRequestReason         String?   @db.Text
+  cancelRequestRejectedAt     DateTime? // waktu admin menolak permintaan pembatalan
   cancelRequestRejectionNote  String?   @db.Text
+  completedAt                 DateTime? // waktu pesanan ditandai SELESAI
 
   // Refund manual (admin transfer sendiri, lalu tandai di sini)
   refundedAt DateTime?
