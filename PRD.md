@@ -66,7 +66,7 @@ MENUNGGU_PEMBAYARAN	Langsung -> DIBATALKAN (kuota bebas)
 MENUNGGU_VERIFIKASI_PEMBAYARAN	Langsung -> DIBATALKAN; jika ada pembayaran, refund manual oleh admin
 DIPROSES	Hanya lewat permintaan (cancelRequestedAt, cancelRequestReason); status tetap DIPROSES sampai admin memutuskan
 SELESAI, DITOLAK, KEDALUWARSA, DIBATALKAN	Tidak bisa
-Admin dapat menyetujui permintaan (-> DIBATALKAN, cancelledBy = ADMIN) atau menolak (cancelRequestedAt dikosongkan, cancelRequestRejectionNote diisi). Admin juga dapat membatalkan langsung kapan pun.
+Admin dapat menyetujui permintaan (-> DIBATALKAN, cancelledBy = ADMIN) atau menolak (status tetap DIPROSES, cancelRequestRejectedAt dan cancelRequestRejectionNote diisi, cancelRequestedAt dipertahankan sebagai riwayat). Satu permintaan per pesanan. Admin juga dapat membatalkan langsung kapan pun.
 Refund penuh 100%. Refund manual: admin transfer lewat m-banking, lalu menekan "Tandai Sudah Dikembalikan" (refundedAt, refundNote opsional untuk nomor referensi).
 Pesanan DIBATALKAN yang punya pembayaran terverifikasi atau menunggu verifikasi dan refundedAt masih kosong ditampilkan sebagai penanda "refund belum dilakukan" di dashboard admin.
 3.9 Penyimpanan & keamanan media
