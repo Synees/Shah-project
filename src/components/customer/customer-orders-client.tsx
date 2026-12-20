@@ -14,6 +14,7 @@ import {
   uploadPaymentProofAction,
 } from "@/app/actions/order";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import type { OrderNotice } from "@/lib/order-notice";
 
 export interface CustomerOrderItemView {
   id: string;
@@ -37,8 +38,8 @@ export interface CustomerOrderView {
   shippingCost: number;
   totalAmount: number;
   paymentDeadlineStr: string | null;
-  rejectionReason: string | null;
-  cancelRequestedAtStr: string | null;
+  notice: OrderNotice | null;
+  canRequestCancel: boolean;
   lastPaymentStatus: PaymentVerificationStatus | null;
   lastPaymentRejectionNote: string | null;
   items: CustomerOrderItemView[];
@@ -228,8 +229,7 @@ export function CustomerOrdersClient({
             order.status === OrderStatus.MENUNGGU_KONFIRMASI ||
             order.status === OrderStatus.MENUNGGU_PEMBAYARAN ||
             order.status === OrderStatus.MENUNGGU_VERIFIKASI_PEMBAYARAN;
-          const canRequestCancel =
-            order.status === OrderStatus.DIPROSES && !order.cancelRequestedAtStr;
+          const canRequestCancel = order.canRequestCancel;
 
           return (
             <article
@@ -300,24 +300,39 @@ export function CustomerOrdersClient({
                 </div>
               </div>
 
-              {/* Info Pembayaran / Penolakan / Pembatalan */}
-              {(order.rejectionReason ||
-                order.cancelRequestedAtStr ||
+              {/* Info Pembayaran / Keterangan Status / Pembatalan */}
+              {(order.notice ||
                 canUploadProof ||
                 canCancelDirect ||
                 canRequestCancel) && (
                 <div className="px-6 py-4 bg-[#FAF7F2] space-y-4">
-                  {order.rejectionReason && (
-                    <p className="text-xs text-red-700 bg-red-50 border-l-2 border-red-400 p-3 font-sans">
-                      Alasan penolakan: {order.rejectionReason}
-                    </p>
-                  )}
-
-                  {order.cancelRequestedAtStr && (
-                    <p className="text-xs text-[#4E3626] bg-[#F2EBE1] border-l-2 border-[#B8926A] p-3 font-sans">
-                      Permintaan pembatalan telah diajukan pada{" "}
-                      {order.cancelRequestedAtStr} dan sedang ditinjau oleh studio.
-                    </p>
+                  {order.notice && (
+                    <div
+                      className={`text-xs border-l-2 p-3 font-sans space-y-1 ${
+                        order.notice.tone === "danger"
+                          ? "text-red-800 bg-red-50 border-red-400"
+                          : order.notice.tone === "warning"
+                          ? "text-[#4E3626] bg-[#F2EBE1] border-[#B8926A]"
+                          : order.notice.tone === "success"
+                          ? "text-emerald-900 bg-emerald-50 border-emerald-400"
+                          : "text-[#4E3626] bg-[#F2EBE1]/70 border-[#B8926A]"
+                      }`}
+                    >
+                      <p className="font-semibold">{order.notice.title}</p>
+                      <p>{order.notice.text}</p>
+                      {order.notice.showWhatsAppLink && bankInfo.whatsappHref && (
+                        <p className="pt-1">
+                          <a
+                            href={bankInfo.whatsappHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline underline-offset-4 font-medium text-[#4E3626] hover:text-[#2B211A]"
+                          >
+                            Hubungi studio via WhatsApp
+                          </a>
+                        </p>
+                      )}
+                    </div>
                   )}
 
                   {canUploadProof && (
