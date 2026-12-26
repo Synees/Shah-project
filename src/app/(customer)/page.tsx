@@ -7,6 +7,10 @@ import { DateAvailabilityChecker } from "@/components/customer/date-availability
 import { getBookingDateBoundsWIB } from "@/lib/availability";
 import { siteConfig } from "@/lib/site-config";
 import { createWhatsAppLink } from "@/lib/whatsapp";
+import Magnet from "@/components/Magnet";
+import { FadeSection } from "@/components/customer/fade-section";
+import { ServiceMarquee } from "@/components/customer/service-marquee";
+import { TiltedCardWrapper } from "@/components/customer/tilted-card-wrapper";
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +23,9 @@ function formatRupiah(amount: number): string {
 }
 
 export default async function CustomerHomePage() {
-  const products = await prisma.product.findMany({
+  const allActiveProducts = await prisma.product.findMany({
     where: { isActive: true },
     orderBy: { createdAt: "desc" },
-    take: 5,
     include: {
       boxType: {
         select: { name: true },
@@ -30,8 +33,44 @@ export default async function CustomerHomePage() {
     },
   });
 
-  const heroProduct = products[0] ?? null;
-  const collectionProducts = products.slice(1, 5);
+  // Aturan Hero: ambil maksimal 3 produk aktif isFeatured = true
+  const heroProducts = allActiveProducts
+    .filter((p) => p.isFeatured)
+    .slice(0, 3);
+
+  // Jika kurang dari 2, lengkapi sampai minimal 2 dari produk aktif terbaru
+  // dengan memprioritaskan kategori yang belum terwakili (MAHAR & SESERAHAN)
+  if (heroProducts.length < 2) {
+    const heroIdSet = new Set(heroProducts.map((p) => p.id));
+    const representedCategories = new Set(heroProducts.map((p) => p.category));
+    const remaining = allActiveProducts.filter((p) => !heroIdSet.has(p.id));
+
+    for (const cat of [ProductCategory.MAHAR, ProductCategory.SESERAHAN]) {
+      if (heroProducts.length >= 2) break;
+      if (!representedCategories.has(cat)) {
+        const candidate = remaining.find(
+          (p) => p.category === cat && !heroIdSet.has(p.id)
+        );
+        if (candidate) {
+          heroProducts.push(candidate);
+          heroIdSet.add(candidate.id);
+          representedCategories.add(cat);
+        }
+      }
+    }
+
+    for (const candidate of remaining) {
+      if (heroProducts.length >= 2) break;
+      if (!heroIdSet.has(candidate.id)) {
+        heroProducts.push(candidate);
+        heroIdSet.add(candidate.id);
+      }
+    }
+  }
+
+  // Koleksi Pilihan: selalu tampilkan 4 produk aktif terbaru (tanpa menyembunyikan produk hero)
+  const collectionProducts = allActiveProducts.slice(0, 4);
+
   const { minDate, maxDate } = getBookingDateBoundsWIB();
 
   const hasWhatsapp = Boolean(siteConfig.whatsappNumber);
@@ -47,81 +86,147 @@ export default async function CustomerHomePage() {
   const instagramClean = siteConfig.instagramHandle.replace(/^@/, "");
 
   const collectionGridClass =
-    collectionProducts.length === 2
-      ? "grid grid-cols-1 md:grid-cols-2 gap-6"
-      : collectionProducts.length === 3
-      ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-      : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6";
+    "grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-6 justify-items-start";
+
+  const mainHero = heroProducts[0] ?? null;
+  const secondaryHero = heroProducts[1] ?? null;
+  const tertiaryHero = heroProducts[2] ?? null;
+
+  const getCategoryLabel = (cat: ProductCategory) =>
+    cat === ProductCategory.MAHAR ? "Mahar" : "Hias Seserahan";
 
   return (
     <div className="overflow-x-clip">
-      {/* 1. Hero Asimetris (#FAF7F2) */}
+      {/* 1. Hero Asimetris Komposisi Arch (#FAF7F2) */}
       <section className="bg-[#FAF7F2] pt-12 pb-24 md:pt-20 md:pb-32">
         <div className="max-w-7xl mx-auto px-6 sm:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            <div className="lg:col-span-7 space-y-7">
-              <p className="font-script text-3xl text-[#8A6A3F]">
-                Perangkaian Mahar &amp; Seserahan
-              </p>
-              <h1 className="font-heading font-normal text-[clamp(2.5rem,5vw,4.5rem)] text-[#4E3626] leading-[1.08] tracking-wide">
-                Detail yang Dirangkai Khusus untuk Hari Istimewa Anda.
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {/* Kolom Kiri: Teks (tampil lebih dulu di mobile) */}
+            <div className="lg:col-span-6 space-y-7">
+              <h1 className="font-heading font-normal text-[clamp(2.4rem,4.6vw,4.15rem)] text-[#4E3626] leading-[1.12] tracking-wide">
+                Mahar dan seserahan pernikahan, dirangkai{" "}
+                <span className="font-script text-[1.18em] text-[#8A6A3F] leading-none inline-block px-0.5">
+                  khusus
+                </span>{" "}
+                untuk Anda.
               </h1>
-              <p className="text-base text-[#6E5A4B] font-sans max-w-xl leading-relaxed">
+              <p className="hero-enter-1 text-base text-[#6E5A4B] font-sans max-w-xl leading-relaxed">
                 Shah Project membuat mahar pernikahan dan menyewakan serta menata boks seserahan untuk hari istimewa Anda.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link
-                  href="/katalog"
-                  className="inline-flex items-center justify-center gap-2 h-12 px-7 bg-[#4E3626] hover:bg-[#2B211A] text-white text-xs uppercase tracking-[0.14em] font-sans rounded-full transition-colors"
-                >
-                  Jelajahi Katalog
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </Link>
+              <div className="hero-enter-2 flex flex-wrap items-center gap-3.5 pt-2">
+                <Magnet padding={40} magnetStrength={4}>
+                  <Link
+                    href="/katalog?kategori=MAHAR"
+                    className="inline-flex items-center justify-center gap-2 h-12 px-7 bg-[#4E3626] hover:bg-[#2B211A] text-white text-xs uppercase tracking-[0.14em] font-sans rounded-full transition-colors"
+                  >
+                    Lihat Mahar
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                </Magnet>
+                <Magnet padding={40} magnetStrength={4}>
+                  <Link
+                    href="/katalog?kategori=SESERAHAN"
+                    className="inline-flex items-center justify-center h-12 px-7 border border-[#B8926A]/65 hover:border-[#4E3626] text-[#4E3626] hover:text-[#2B211A] text-xs uppercase tracking-[0.14em] font-sans rounded-full transition-colors"
+                  >
+                    Lihat Seserahan
+                  </Link>
+                </Magnet>
+              </div>
+
+              <div className="hero-enter-3 pt-1">
                 <Link
                   href="#cek-jadwal"
-                  className="inline-flex items-center justify-center h-12 px-7 border border-[#B8926A]/55 hover:border-[#4E3626] text-[#4E3626] hover:text-[#2B211A] text-xs uppercase tracking-[0.14em] font-sans rounded-full transition-colors"
+                  className="relative inline-block text-xs uppercase tracking-[0.16em] text-[#8A6A3F] hover:text-[#4E3626] pb-1 font-sans transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-px after:w-full after:bg-[#4E3626]/60 after:origin-left after:scale-x-50 hover:after:scale-x-100 after:transition-transform after:duration-300"
                 >
-                  Cek Jadwal Boks
+                  Cek jadwal boks &rarr;
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              {heroProduct ? (
-                <Link
-                  href={`/katalog/${heroProduct.id}`}
-                  className="block border border-[#B8926A]/40 bg-[#F2EBE1]/55 p-4 sm:p-5 rounded-3xl shadow-[var(--shadow-soft)] group"
-                >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#FAF7F2] border border-[#B8926A]/25 rounded-t-full">
-                    <Image
-                      src={heroProduct.imageUrl}
-                      alt={heroProduct.name}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 40vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                      unoptimized={heroProduct.imageUrl.startsWith("data:")}
-                    />
-                  </div>
-                  <div className="pt-4 px-1 flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-[10px] uppercase tracking-[0.16em] text-[#8A6A3F] font-sans">
-                        {heroProduct.category === ProductCategory.MAHAR
-                          ? "Mahar Pernikahan"
-                          : "Hias Seserahan"}
-                      </p>
-                      <p className="font-heading font-normal text-2xl text-[#4E3626] leading-snug line-clamp-2 mt-0.5">
-                        {heroProduct.name}
-                      </p>
+            {/* Kolom Kanan: Komposisi Arch (Mobile & Tablet/Desktop <1280px: 2 arch terlihat penuh; >=1280px: opsional arch ke-3) */}
+            <div className="lg:col-span-6">
+              {mainHero ? (
+                <div className="grid grid-cols-2 xl:grid-cols-12 gap-4 sm:gap-5 items-end pb-4">
+                  {/* Arch Utama — langsung terlihat sejak render pertama (tanpa opacity: 0) */}
+                  <Link
+                    href={`/katalog/${mainHero.id}`}
+                    className={`group block ${
+                      tertiaryHero ? "xl:col-span-5" : "xl:col-span-7"
+                    }`}
+                  >
+                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2EBE1] border border-[#B8926A]/35 rounded-t-full shadow-[var(--shadow-soft)]">
+                      <Image
+                        src={mainHero.imageUrl}
+                        alt={mainHero.name}
+                        fill
+                        priority
+                        sizes="(max-width: 768px) 46vw, (max-width: 1280px) 24vw, 20vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        unoptimized={mainHero.imageUrl.startsWith("data:")}
+                      />
                     </div>
-                    <p className="text-xs font-medium text-[#2B211A] font-sans tabular-nums flex-shrink-0 pt-1">
-                      {formatRupiah(heroProduct.price)}
-                    </p>
-                  </div>
-                </Link>
+                    <div className="mt-3 flex justify-center">
+                      <span className="font-script text-xl sm:text-2xl text-[#4E3626] bg-[#FAF7F2]/95 border border-[#B8926A]/35 px-3.5 py-1 rounded-full leading-none whitespace-nowrap">
+                        {getCategoryLabel(mainHero.category)}
+                      </span>
+                    </div>
+                  </Link>
+
+                  {/* Arch ke-2 */}
+                  {secondaryHero && (
+                    <Link
+                      href={`/katalog/${secondaryHero.id}`}
+                      className={`hero-enter-1 group block pb-2 sm:pb-6 ${
+                        tertiaryHero ? "xl:col-span-4" : "xl:col-span-5"
+                      }`}
+                    >
+                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2EBE1] border border-[#B8926A]/35 rounded-t-full shadow-[var(--shadow-soft)]">
+                        <Image
+                          src={secondaryHero.imageUrl}
+                          alt={secondaryHero.name}
+                          fill
+                          loading="lazy"
+                          sizes="(max-width: 768px) 46vw, (max-width: 1280px) 24vw, 17vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          unoptimized={secondaryHero.imageUrl.startsWith("data:")}
+                        />
+                      </div>
+                      <div className="mt-3 flex justify-center">
+                        <span className="font-script text-lg sm:text-xl text-[#8A6A3F] bg-[#FAF7F2]/95 border border-[#B8926A]/35 px-3 py-1 rounded-full leading-none whitespace-nowrap">
+                          {getCategoryLabel(secondaryHero.category)}
+                        </span>
+                      </div>
+                    </Link>
+                  )}
+
+                  {/* Arch ke-3 (hanya di layar >= 1280px, tidak menimpa atau terpotong) */}
+                  {tertiaryHero && (
+                    <Link
+                      href={`/katalog/${tertiaryHero.id}`}
+                      className="hero-enter-2 group hidden xl:block xl:col-span-3 pb-10"
+                    >
+                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2EBE1] border border-[#B8926A]/35 rounded-t-full shadow-[var(--shadow-soft)]">
+                        <Image
+                          src={tertiaryHero.imageUrl}
+                          alt={tertiaryHero.name}
+                          fill
+                          loading="lazy"
+                          sizes="13vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          unoptimized={tertiaryHero.imageUrl.startsWith("data:")}
+                        />
+                      </div>
+                      <div className="mt-3 flex justify-center">
+                        <span className="font-script text-lg text-[#8A6A3F] bg-[#FAF7F2]/95 border border-[#B8926A]/35 px-3 py-1 rounded-full leading-none whitespace-nowrap">
+                          {getCategoryLabel(tertiaryHero.category)}
+                        </span>
+                      </div>
+                    </Link>
+                  )}
+                </div>
               ) : (
-                <div className="border border-[#B8926A]/40 bg-[#F2EBE1]/55 p-10 sm:p-12 rounded-3xl rounded-t-full shadow-[var(--shadow-soft)] aspect-[3/4] flex flex-col justify-between text-center items-center">
+                <div className="border border-[#B8926A]/40 bg-[#F2EBE1]/55 p-10 sm:p-12 rounded-3xl rounded-t-full shadow-[var(--shadow-soft)] aspect-[3/4] max-w-sm mx-auto flex flex-col justify-between text-center items-center">
                   <span className="text-[11px] uppercase tracking-[0.18em] text-[#8A6A3F] font-sans mt-8">
                     Atelier Shah Project
                   </span>
@@ -141,7 +246,7 @@ export default async function CustomerHomePage() {
         id="cek-jadwal"
         className="bg-[#F2EBE1] border-t border-[#B8926A]/30 rounded-t-[2.5rem] md:rounded-t-[4rem] -mt-8 md:-mt-12 relative z-10 pt-16 pb-24 md:pt-20 md:pb-28"
       >
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 space-y-8">
+        <FadeSection className="max-w-7xl mx-auto px-6 sm:px-10 space-y-8">
           <div className="max-w-2xl space-y-2">
             <h2 className="font-heading font-normal text-[clamp(1.85rem,3.5vw,2.75rem)] leading-[1.1] text-[#4E3626]">
               Periksa Kuota Boks Seserahan
@@ -152,7 +257,11 @@ export default async function CustomerHomePage() {
           </div>
 
           <DateAvailabilityChecker minDate={minDate} maxDate={maxDate} />
-        </div>
+
+          <div className="pt-4">
+            <ServiceMarquee />
+          </div>
+        </FadeSection>
       </section>
 
       {/* 3. Koleksi Pilihan (#koleksi) — Latar #FAF7F2 */}
@@ -160,7 +269,7 @@ export default async function CustomerHomePage() {
         id="koleksi"
         className="bg-[#FAF7F2] border-t border-[#B8926A]/30 rounded-t-[2.5rem] md:rounded-t-[4rem] -mt-8 md:-mt-12 relative z-10 pt-16 pb-24 md:pt-20 md:pb-28"
       >
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 space-y-10">
+        <FadeSection className="max-w-7xl mx-auto px-6 sm:px-10 space-y-10">
           {collectionProducts.length === 0 ? (
             <div className="border border-[#B8926A]/35 bg-[#F2EBE1]/45 p-8 sm:p-10 rounded-3xl shadow-[var(--shadow-soft)] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="space-y-1">
@@ -193,7 +302,7 @@ export default async function CustomerHomePage() {
 
                 <Link
                   href="/katalog"
-                  className="text-[11px] uppercase tracking-[0.16em] text-[#4E3626] hover:text-[#2B211A] border-b border-[#4E3626]/40 hover:border-[#4E3626] pb-0.5 font-sans self-start sm:self-auto"
+                  className="relative inline-block text-[11px] uppercase tracking-[0.16em] text-[#4E3626] hover:text-[#2B211A] pb-1 font-sans self-start sm:self-auto after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-px after:w-full after:bg-[#4E3626]/70 after:origin-left after:scale-x-50 hover:after:scale-x-100 after:transition-transform after:duration-300"
                 >
                   Lihat seluruh koleksi &rarr;
                 </Link>
@@ -248,48 +357,51 @@ export default async function CustomerHomePage() {
                 })()
               ) : (
                 <div className={collectionGridClass}>
-                  {collectionProducts.map((product) => (
-                    <Link
-                      key={product.id}
-                      href={`/katalog/${product.id}`}
-                      className="group border border-[#B8926A]/35 bg-[#FAF7F2] hover:border-[#4E3626]/60 rounded-3xl shadow-[var(--shadow-soft)] p-3 transition-colors flex flex-col"
-                    >
-                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2EBE1] border border-[#B8926A]/25 rounded-t-full">
-                        <Image
-                          src={product.imageUrl}
-                          alt={product.name}
-                          fill
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                          unoptimized={product.imageUrl.startsWith("data:")}
-                        />
-                      </div>
-                      <div className="pt-4 px-2 pb-2 flex-1 flex flex-col justify-between gap-3">
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.14em] text-[#8A6A3F] font-sans">
-                            <span>{product.category}</span>
-                            {product.boxType && (
-                              <span className="truncate text-[#7B5841]">
-                                {product.boxType.name}
-                              </span>
-                            )}
+                  {collectionProducts.map((product, idx) => (
+                    <FadeSection key={product.id} delayMs={idx * 80} className="w-full max-w-[340px]">
+                      <TiltedCardWrapper className="w-full">
+                        <Link
+                          href={`/katalog/${product.id}`}
+                          className="group w-full border border-[#B8926A]/35 bg-[#FAF7F2] hover:border-[#4E3626]/60 rounded-3xl shadow-[var(--shadow-soft)] p-3 transition-colors flex flex-col"
+                        >
+                          <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2EBE1] border border-[#B8926A]/25 rounded-t-full">
+                            <Image
+                              src={product.imageUrl}
+                              alt={product.name}
+                              fill
+                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                              unoptimized={product.imageUrl.startsWith("data:")}
+                            />
                           </div>
-                          <h3 className="font-heading font-normal text-xl text-[#2B211A] leading-snug">
-                            {product.name}
-                          </h3>
-                        </div>
+                          <div className="pt-4 px-2 pb-2 flex-1 flex flex-col justify-between gap-3">
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.14em] text-[#8A6A3F] font-sans">
+                                <span>{product.category}</span>
+                                {product.boxType && (
+                                  <span className="truncate text-[#7B5841]">
+                                    {product.boxType.name}
+                                  </span>
+                                )}
+                              </div>
+                              <h3 className="font-heading font-normal text-xl text-[#2B211A] leading-snug">
+                                {product.name}
+                              </h3>
+                            </div>
 
-                        <p className="text-xs font-medium text-[#4E3626] font-sans tabular-nums">
-                          {formatRupiah(product.price)}
-                        </p>
-                      </div>
-                    </Link>
+                            <p className="text-xs font-medium text-[#4E3626] font-sans tabular-nums">
+                              {formatRupiah(product.price)}
+                            </p>
+                          </div>
+                        </Link>
+                      </TiltedCardWrapper>
+                    </FadeSection>
                   ))}
                 </div>
               )}
             </>
           )}
-        </div>
+        </FadeSection>
       </section>
 
       {/* 4. Profil Studio, Ketentuan Layanan & Alur Pemesanan (#tentang, #layanan) — Latar #F2EBE1 */}
@@ -297,7 +409,7 @@ export default async function CustomerHomePage() {
         id="tentang"
         className="bg-[#F2EBE1] border-t border-[#B8926A]/30 rounded-t-[2.5rem] md:rounded-t-[4rem] -mt-8 md:-mt-12 relative z-10 pt-16 pb-24 md:pt-20 md:pb-28"
       >
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 space-y-16">
+        <FadeSection className="max-w-7xl mx-auto px-6 sm:px-10 space-y-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-3">
               <p className="text-[11px] uppercase tracking-[0.18em] text-[#8A6A3F] font-sans">
@@ -376,26 +488,25 @@ export default async function CustomerHomePage() {
                     title: "Perangkaian & Serah Terima",
                     desc: "Tim kami merangkai pesanan Anda hingga siap diambil atau dikirim sesuai jadwal.",
                   },
-                ].map((item) => (
-                  <div
-                    key={item.step}
-                    className="border border-[#B8926A]/35 bg-[#FAF7F2] p-6 rounded-3xl shadow-[var(--shadow-soft)] space-y-2.5"
-                  >
-                    <p className="font-heading font-normal text-2xl text-[#8A6A3F] tabular-nums">
-                      {item.step}
-                    </p>
-                    <p className="text-sm font-medium text-[#2B211A] font-sans">
-                      {item.title}
-                    </p>
-                    <p className="text-xs text-[#6E5A4B] font-sans leading-relaxed">
-                      {item.desc}
-                    </p>
-                  </div>
+                ].map((item, idx) => (
+                  <FadeSection key={item.step} delayMs={idx * 80}>
+                    <div className="border border-[#B8926A]/35 bg-[#FAF7F2] p-6 rounded-3xl shadow-[var(--shadow-soft)] space-y-2.5 h-full">
+                      <p className="font-heading font-normal text-2xl text-[#8A6A3F] tabular-nums">
+                        {item.step}
+                      </p>
+                      <p className="text-sm font-medium text-[#2B211A] font-sans">
+                        {item.title}
+                      </p>
+                      <p className="text-xs text-[#6E5A4B] font-sans leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </FadeSection>
                 ))}
               </div>
             </div>
           </div>
-        </div>
+        </FadeSection>
       </section>
 
       {/* 5. Kontak Studio (#kontak) — Latar #FAF7F2 */}
@@ -403,7 +514,7 @@ export default async function CustomerHomePage() {
         id="kontak"
         className="bg-[#FAF7F2] border-t border-[#B8926A]/30 rounded-t-[2.5rem] md:rounded-t-[4rem] -mt-8 md:-mt-12 relative z-10 pt-16 pb-24 md:pt-20 md:pb-28"
       >
-        <div className="max-w-7xl mx-auto px-6 sm:px-10">
+        <FadeSection className="max-w-7xl mx-auto px-6 sm:px-10">
           <div className="border border-[#B8926A]/35 bg-[#FAF7F2] p-8 sm:p-12 rounded-3xl shadow-[var(--shadow-soft)] flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div className="space-y-2 max-w-lg">
               <p className="text-[11px] uppercase tracking-[0.18em] text-[#8A6A3F] font-sans">
@@ -436,26 +547,28 @@ export default async function CustomerHomePage() {
 
             <div className="flex flex-wrap items-center gap-3">
               {whatsappHref ? (
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2.5 h-11 px-6 bg-[#4E3626] hover:bg-[#2B211A] text-white text-xs uppercase tracking-[0.14em] font-sans rounded-full transition-colors"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-4 h-4"
-                    aria-hidden="true"
+                <Magnet padding={40} magnetStrength={4}>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2.5 h-11 px-6 bg-[#4E3626] hover:bg-[#2B211A] text-white text-xs uppercase tracking-[0.14em] font-sans rounded-full transition-colors"
                   >
-                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                  </svg>
-                  <span>WhatsApp</span>
-                </a>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-4 h-4"
+                      aria-hidden="true"
+                    >
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    </svg>
+                    <span>WhatsApp</span>
+                  </a>
+                </Magnet>
               ) : (
                 <span className="text-xs text-[#7B5841] font-sans">
                   Kontak studio segera tersedia
@@ -488,7 +601,7 @@ export default async function CustomerHomePage() {
               )}
             </div>
           </div>
-        </div>
+        </FadeSection>
       </section>
     </div>
   );
