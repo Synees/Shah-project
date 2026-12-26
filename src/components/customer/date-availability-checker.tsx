@@ -62,8 +62,7 @@ export function DateAvailabilityChecker({
           >
             Tanggal Acara Pernikahan
           </label>
-          <div className="flex items-center gap-3 h-11 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-full px-4 transition-colors focus-within:border-[#4E3626] focus-within:ring-2 focus-within:ring-[#B8926A]/35">
-            <Calendar className="w-4 h-4 text-[#8A6A3F] flex-shrink-0" aria-hidden="true" />
+          <div className="flex items-center h-11 bg-[#FAF7F2] border border-[#B8926A]/45 rounded-full px-4 transition-colors focus-within:border-[#4E3626] focus-within:ring-2 focus-within:ring-[#B8926A]/35">
             <input
               id="availability-event-date"
               type="date"
