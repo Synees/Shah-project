@@ -12,10 +12,13 @@ import {
   approveCancelAdminAction,
   approveOrderAdminAction,
   completeOrderAdminAction,
+  markRefundedAdminAction,
+  rejectCancelAdminAction,
   rejectOrderAdminAction,
   rejectPaymentAdminAction,
   verifyPaymentAdminAction,
 } from "@/lib/actions/admin-order";
+import { createWhatsAppLink } from "@/lib/whatsapp";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 export interface AdminOrderItemView {
@@ -55,6 +58,9 @@ export interface AdminOrderView {
   rejectionReason: string | null;
   cancelRequestedAtStr: string | null;
   cancelRequestReason: string | null;
+  cancelRequestRejectedAtStr: string | null;
+  cancelRequestRejectionNote: string | null;
+  needsRefund: boolean;
   items: AdminOrderItemView[];
   lastPayment: AdminPaymentView | null;
 }
@@ -119,12 +125,14 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
   const [selectedFilter, setSelectedFilter] = useState<FilterTab>("SEMUA");
   const [shippingInputs, setShippingInputs] = useState<Record<string, string>>({});
   const [rejectModal, setRejectModal] = useState<{
-    type: "order" | "payment";
+    type: "order" | "payment" | "cancelRequest";
     order: AdminOrderView;
     paymentId?: string;
   } | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [confirmAction, setConfirmAction] = useState<ConfirmActionState>(null);
+  const [refundTarget, setRefundTarget] = useState<AdminOrderView | null>(null);
+  const [refundNote, setRefundNote] = useState("");
   const [previewProofUrl, setPreviewProofUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -166,17 +174,21 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
       const res =
         rejectModal.type === "order"
           ? await rejectOrderAdminAction(rejectModal.order.id, rejectReason)
-          : await rejectPaymentAdminAction(
+          : rejectModal.type === "payment"
+          ? await rejectPaymentAdminAction(
               rejectModal.order.id,
               rejectModal.paymentId ?? "",
               rejectReason
-            );
+            )
+          : await rejectCancelAdminAction(rejectModal.order.id, rejectReason);
 
       if (res.ok) {
         setSuccess(
           rejectModal.type === "order"
             ? `Pesanan ${rejectModal.order.orderCode} telah ditolak.`
-            : `Bukti pembayaran untuk ${rejectModal.order.orderCode} ditolak.`
+            : rejectModal.type === "payment"
+            ? `Bukti pembayaran untuk ${rejectModal.order.orderCode} ditolak.`
+            : `Permintaan pembatalan untuk ${rejectModal.order.orderCode} ditolak.`
         );
         setRejectModal(null);
         setRejectReason("");
@@ -219,6 +231,34 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
     });
   }
 
+  function handleRefundSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!refundTarget) return;
+
+    setError(null);
+    setSuccess(null);
+    startTransition(async () => {
+      const res = await markRefundedAdminAction(refundTarget.id, refundNote);
+      if (res.ok) {
+        setSuccess(
+          `Pengembalian dana untuk ${refundTarget.orderCode} berhasil ditandai.`
+        );
+        setRefundTarget(null);
+        setRefundNote("");
+        router.refresh();
+      } else {
+        setError(res.error ?? "Gagal menandai pengembalian dana.");
+      }
+    });
+  }
+
+  function buildOrderWhatsAppHref(order: AdminOrderView): string | null {
+    if (!order.customerWhatsapp) return null;
+    const statusLabel = STATUS_BADGE[order.status].label;
+    const message = `Halo Kak ${order.customerName}, kami dari *Shah Project* menginformasikan update pesanan *${order.orderCode}* (Acara: ${order.eventDateStr}). Status saat ini: *${statusLabel}*. Total: ${formatRupiah(order.totalAmount)}.`;
+    return createWhatsAppLink(order.customerWhatsapp, message);
+  }
+
   const filterTabs: Array<{ key: FilterTab; label: string }> = [
     { key: "SEMUA", label: "Semua" },
     { key: OrderStatus.MENUNGGU_KONFIRMASI, label: "Menunggu Konfirmasi" },
@@ -233,7 +273,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
   return (
     <div className="space-y-6">
       {success && (
-        <div className="p-4 bg-[#F2EBE1] border-l-2 border-[#7B5841] text-xs text-[#2B211A] font-sans flex items-center justify-between">
+        <div className="page-enter p-4 bg-[#F2EBE1] border-l-2 border-[#7B5841] text-xs text-[#2B211A] font-sans flex items-center justify-between">
           <span>{success}</span>
           <button
             type="button"
@@ -246,7 +286,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
       )}
 
       {error && (
-        <div className="p-4 bg-red-50 border-l-2 border-red-500 text-xs text-red-800 font-sans flex items-center justify-between">
+        <div className="page-enter p-4 bg-red-50 border-l-2 border-red-500 text-xs text-red-800 font-sans flex items-center justify-between">
           <span>{error}</span>
           <button
             type="button"
@@ -319,11 +359,25 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                     </p>
                   </div>
 
-                  <span
-                    className={`inline-block self-start sm:self-auto px-3 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-full ${badge.className}`}
-                  >
-                    {badge.label}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    {order.status === OrderStatus.DIPROSES &&
+                      order.cancelRequestedAtStr &&
+                      !order.cancelRequestRejectedAtStr && (
+                        <span className="inline-block px-3 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-full bg-amber-50 border-amber-300 text-amber-900">
+                          Ada permintaan pembatalan
+                        </span>
+                      )}
+                    {order.needsRefund && (
+                      <span className="inline-block px-3 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-full bg-red-50 border-red-300 text-red-800">
+                        Refund belum dilakukan
+                      </span>
+                    )}
+                    <span
+                      className={`inline-block px-3 py-1 text-[10px] uppercase tracking-[0.12em] font-sans border rounded-full ${badge.className}`}
+                    >
+                      {badge.label}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Detail Item & Pengiriman */}
@@ -382,8 +436,41 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                 {/* Aksi Kontekstual */}
                 {(order.status === OrderStatus.MENUNGGU_KONFIRMASI ||
                   order.status === OrderStatus.MENUNGGU_VERIFIKASI_PEMBAYARAN ||
-                  order.status === OrderStatus.DIPROSES) && (
+                  order.status === OrderStatus.DIPROSES ||
+                  order.needsRefund ||
+                  order.customerWhatsapp) && (
                   <div className="px-6 py-4 bg-[#FAF7F2] space-y-4">
+                    {order.customerWhatsapp && (
+                      <div className="flex justify-end">
+                        <a
+                          href={buildOrderWhatsAppHref(order) ?? "#"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-[#4E3626] hover:text-[#2B211A] border border-[#B8926A]/50 hover:border-[#4E3626] px-3.5 py-1.5 rounded-full font-sans transition-colors"
+                        >
+                          Kirim Update via WhatsApp &rarr;
+                        </a>
+                      </div>
+                    )}
+
+                    {order.needsRefund && (
+                      <div className="p-3 bg-red-50 border-l-2 border-red-400 text-xs text-red-800 font-sans flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <span>
+                          Pesanan dibatalkan dan memiliki pembayaran aktif. Segera lakukan transfer refund lalu tandai di sini.
+                        </span>
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => {
+                            setRefundNote("");
+                            setRefundTarget(order);
+                          }}
+                          className="h-9 px-4 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.12em] font-sans rounded-full cursor-pointer flex-shrink-0"
+                        >
+                          Tandai Sudah Dikembalikan
+                        </button>
+                      </div>
+                    )}
                     {/* Status: MENUNGGU_KONFIRMASI */}
                     {order.status === OrderStatus.MENUNGGU_KONFIRMASI && (
                       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -493,40 +580,77 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                     {/* Status: DIPROSES */}
                     {order.status === OrderStatus.DIPROSES && (
                       <div className="space-y-3">
-                        {order.cancelRequestedAtStr && (
-                          <div className="p-3 bg-[#F2EBE1] border-l-2 border-[#B8926A] text-xs text-[#4E3626] font-sans flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                              <p className="font-medium">
-                                Klien mengajukan pembatalan pada{" "}
-                                {order.cancelRequestedAtStr}
-                              </p>
-                              {order.cancelRequestReason && (
-                                <p className="text-[#6E5A4B] mt-0.5">
-                                  Alasan: {order.cancelRequestReason}
+                        {order.cancelRequestedAtStr &&
+                          !order.cancelRequestRejectedAtStr && (
+                            <div className="p-3 bg-[#F2EBE1] border-l-2 border-[#B8926A] text-xs text-[#4E3626] font-sans flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div>
+                                <p className="font-medium">
+                                  Klien mengajukan pembatalan pada{" "}
+                                  {order.cancelRequestedAtStr}
                                 </p>
-                              )}
+                                {order.cancelRequestReason && (
+                                  <p className="text-[#6E5A4B] mt-0.5">
+                                    Alasan: {order.cancelRequestReason}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2 flex-shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() => {
+                                    setRejectReason("");
+                                    setRejectModal({
+                                      type: "cancelRequest",
+                                      order,
+                                    });
+                                  }}
+                                  className="h-9 px-4 border border-[#B8926A]/55 bg-[#FAF7F2] text-[#4E3626] hover:border-[#4E3626] text-[11px] uppercase tracking-[0.12em] font-sans rounded-full cursor-pointer"
+                                >
+                                  Tolak Permintaan
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() =>
+                                    setConfirmAction({
+                                      type: "approveCancel",
+                                      order,
+                                    })
+                                  }
+                                  className="h-9 px-4 border border-red-300 bg-[#FAF7F2] text-red-700 hover:bg-red-50 text-[11px] uppercase tracking-[0.12em] font-sans rounded-full cursor-pointer"
+                                >
+                                  Setujui Pembatalan
+                                </button>
+                              </div>
                             </div>
-                            <button
-                              type="button"
-                              disabled={isPending}
-                              onClick={() =>
-                                setConfirmAction({ type: "approveCancel", order })
-                              }
-                              className="h-9 px-4 border border-red-300 bg-[#FAF7F2] text-red-700 hover:bg-red-50 text-[11px] uppercase tracking-[0.12em] font-sans rounded-full cursor-pointer flex-shrink-0"
-                            >
-                              Setujui Pembatalan
-                            </button>
-                          </div>
+                          )}
+
+                        {order.cancelRequestRejectedAtStr && (
+                          <p className="text-xs text-[#6E5A4B] bg-[#F2EBE1]/50 border-l-2 border-[#B8926A] p-3 font-sans">
+                            Permintaan pembatalan telah ditolak pada{" "}
+                            {order.cancelRequestRejectedAtStr}
+                            {order.cancelRequestRejectionNote
+                              ? ` (${order.cancelRequestRejectionNote})`
+                              : ""}
+                            .
+                          </p>
                         )}
 
                         <div className="flex justify-end">
                           <button
                             type="button"
-                            disabled={isPending}
+                            disabled={
+                              isPending ||
+                              Boolean(
+                                order.cancelRequestedAtStr &&
+                                  !order.cancelRequestRejectedAtStr
+                              )
+                            }
                             onClick={() =>
                               setConfirmAction({ type: "complete", order })
                             }
-                            className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer"
+                            className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] disabled:bg-[#B8926A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed"
                           >
                             Tandai Selesai
                           </button>
@@ -549,7 +673,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-5 space-y-4"
+            className="page-enter w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-5 space-y-4"
           >
             <div className="flex items-center justify-between border-b border-[#B8926A]/30 pb-3">
               <h3 className="font-heading text-2xl text-[#4E3626]">
@@ -585,12 +709,14 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
           <form
             onSubmit={handleRejectSubmit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-6 space-y-5"
+            className="page-enter w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-6 space-y-5"
           >
             <h3 className="font-heading text-2xl text-[#4E3626]">
               {rejectModal.type === "order"
                 ? `Tolak Pesanan ${rejectModal.order.orderCode}`
-                : `Tolak Bukti ${rejectModal.order.orderCode}`}
+                : rejectModal.type === "payment"
+                ? `Tolak Bukti ${rejectModal.order.orderCode}`
+                : `Tolak Pembatalan ${rejectModal.order.orderCode}`}
             </h3>
             <div className="space-y-1.5">
               <label className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
@@ -619,6 +745,52 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                 className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full cursor-pointer"
               >
                 {isPending ? "Memproses..." : "Kirim Penolakan"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal Tandai Refund */}
+      {refundTarget && (
+        <div
+          onClick={() => setRefundTarget(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]"
+        >
+          <form
+            onSubmit={handleRefundSubmit}
+            onClick={(e) => e.stopPropagation()}
+            className="page-enter w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-6 space-y-5"
+          >
+            <h3 className="font-heading text-2xl text-[#4E3626]">
+              Tandai Refund {refundTarget.orderCode}
+            </h3>
+            <div className="space-y-1.5">
+              <label className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
+                Catatan / Referensi Transfer (Opsional)
+              </label>
+              <textarea
+                rows={2}
+                value={refundNote}
+                onChange={(e) => setRefundNote(e.target.value)}
+                placeholder="Contoh: Transfer BCA Ref #123456"
+                className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-3 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
+              />
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setRefundTarget(null)}
+                className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] font-sans cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={isPending}
+                className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full cursor-pointer"
+              >
+                {isPending ? "Menyimpan..." : "Simpan Status Refund"}
               </button>
             </div>
           </form>

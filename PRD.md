@@ -2,7 +2,7 @@ Product Requirements Document (PRD) - Shah Project
 1. Ringkasan & Tech Stack
 Nama Aplikasi: Sistem Informasi Katalog & Pemesanan Shah Project (layanan pembuatan mahar pernikahan dan sewa/hias boks seserahan).
 Target Hosting: Vercel (shahproject.vercel.app), mode pengembangan dan demonstrasi akademik MPPL. Jika kelak menerima transaksi komersial nyata, upgrade ke Vercel Pro atau pindah hosting (Hobby plan untuk penggunaan non-komersial).
-Tech Stack: Next.js (App Router, TypeScript, src/), Tailwind CSS, shadcn/ui (Base UI, base color Stone), animasi kustom berbasis React dan CSS (tanpa library animasi), lucide-react untuk ikon, Prisma ORM, Neon Serverless PostgreSQL (DATABASE_URL pooled + DIRECT_URL untuk migrasi), Auth.js (next-auth@beta), Vercel Blob (@vercel/blob), browser-image-compression, Recharts.
+Tech Stack: Next.js (App Router, TypeScript, src/), Tailwind CSS, shadcn/ui (Base UI, base color Stone), React Bits (hanya paket yang dibawa komponen React Bits terpilih, khusus halaman publik), lucide-react untuk ikon, Prisma ORM, Neon Serverless PostgreSQL (DATABASE_URL pooled + DIRECT_URL untuk migrasi), Auth.js (next-auth@beta), Vercel Blob (@vercel/blob), browser-image-compression, Recharts.
 Skema database: sumber kebenaran adalah prisma/schema.prisma. Jangan dibuat ulang atau ditimpa.
 2. Design System (selaras dengan public/images/logo-shah.png)
 Kuota boks dihitung per tanggal acara yang sama dan satu-satunya sumber hitungnya adalah src/lib/quota.ts.
@@ -17,6 +17,7 @@ Palet warna:
 --text-primary: #2B211A (Charcoal Espresso)
 Tipografi (Google Fonts): Fraunces (judul, variable dengan sumbu SOFT & opsz), DM Sans (isi & UI), Caveat (aksen singkat 1–2 kata).
 Sistem bentuk & bayangan: sudut melengkung hangat (kartu publik rounded-3xl, foto showcase arch rounded-t-full rasio 3/4, tombol rounded-full, input rounded-2xl / rounded-xl di transaksi & admin), serta bayangan hangat tipis (--shadow-soft: 0 6px 24px rgba(78, 54, 38, 0.06)).
+Hero beranda: komposisi arch (2–3 foto rounded-t-full rasio 3/4 yang sedikit tumpang tindih dengan satu arch utama paling besar), menampilkan label kategori tulisan tangan (Caveat tanpa italic). Produk unggulan dikelola lewat Product.isFeatured dengan batas maksimal 3 produk aktif (otomatis di-reset ke false saat produk dinonaktifkan); jika kurang dari 2, dilengkapi dari produk aktif terbaru dengan prioritas kategori yang belum terwakili.
 3. Aturan Bisnis & Validasi Server Wajib
 3.1 Otorisasi
 Registrasi 4 kolom: fullName, whatsapp, email, password. Role: CUSTOMER dan ADMIN.
@@ -66,7 +67,7 @@ MENUNGGU_PEMBAYARAN	Langsung -> DIBATALKAN (kuota bebas)
 MENUNGGU_VERIFIKASI_PEMBAYARAN	Langsung -> DIBATALKAN; jika ada pembayaran, refund manual oleh admin
 DIPROSES	Hanya lewat permintaan (cancelRequestedAt, cancelRequestReason); status tetap DIPROSES sampai admin memutuskan
 SELESAI, DITOLAK, KEDALUWARSA, DIBATALKAN	Tidak bisa
-Admin dapat menyetujui permintaan (-> DIBATALKAN, cancelledBy = ADMIN) atau menolak (cancelRequestedAt dikosongkan, cancelRequestRejectionNote diisi). Admin juga dapat membatalkan langsung kapan pun.
+Admin dapat menyetujui permintaan (-> DIBATALKAN, cancelledBy = ADMIN) atau menolak (status tetap DIPROSES, cancelRequestRejectedAt dan cancelRequestRejectionNote diisi, cancelRequestedAt dipertahankan sebagai riwayat). Satu permintaan per pesanan. Admin juga dapat membatalkan langsung kapan pun.
 Refund penuh 100%. Refund manual: admin transfer lewat m-banking, lalu menekan "Tandai Sudah Dikembalikan" (refundedAt, refundNote opsional untuk nomor referensi).
 Pesanan DIBATALKAN yang punya pembayaran terverifikasi atau menunggu verifikasi dan refundedAt masih kosong ditampilkan sebagai penanda "refund belum dilakukan" di dashboard admin.
 3.9 Penyimpanan & keamanan media

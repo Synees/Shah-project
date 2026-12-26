@@ -164,7 +164,7 @@ export function OrderFormClient({
               className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-[#4E3626] hover:text-[#2B211A] border border-[#B8926A]/50 hover:border-[#4E3626] px-3.5 py-1.5 rounded-full font-sans transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              Tambah Baris
+              Tambah Pesanan
             </button>
           )}
         </div>

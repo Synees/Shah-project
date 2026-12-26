@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { sweepExpiredOrders } from "@/lib/quota";
 import { formatDateDisplay, formatDateTimeWIB } from "@/lib/time";
+import { hasActiveOrVerifiedPayment } from "@/lib/order-notice";
 import {
   AdminOrdersClient,
   type AdminOrderView,
@@ -37,13 +38,17 @@ export default async function AdminOrdersPage() {
       },
       payments: {
         orderBy: { createdAt: "desc" },
-        take: 1,
       },
     },
   });
 
   const orderViews: AdminOrderView[] = orders.map((order) => {
     const lastPayment = order.payments[0] ?? null;
+    const needsRefund =
+      order.status === "DIBATALKAN" &&
+      !order.refundedAt &&
+      hasActiveOrVerifiedPayment(order.payments);
+
     return {
       id: order.id,
       orderCode: order.orderCode,
@@ -66,6 +71,11 @@ export default async function AdminOrdersPage() {
         ? formatDateTimeWIB(order.cancelRequestedAt)
         : null,
       cancelRequestReason: order.cancelRequestReason,
+      cancelRequestRejectedAtStr: order.cancelRequestRejectedAt
+        ? formatDateTimeWIB(order.cancelRequestRejectedAt)
+        : null,
+      cancelRequestRejectionNote: order.cancelRequestRejectionNote,
+      needsRefund,
       items: order.items.map((item) => ({
         id: item.id,
         productName: item.product.name,

@@ -80,11 +80,13 @@ model Product {
   description String          @db.Text
   imageUrl    String
   isActive    Boolean         @default(true)
+  isFeatured  Boolean         @default(false)
   orderItems  OrderItem[]
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
   @@index([category, isActive])
+  @@index([isFeatured, isActive])
 }
 
 model Order {
@@ -109,9 +111,11 @@ model Order {
   cancelledAt                 DateTime?
   cancelledBy                 CancelledBy?
   cancelReason                String?   @db.Text
-  cancelRequestedAt           DateTime? // diisi customer saat status DIPROSES; kosongkan jika ditolak admin
+  cancelRequestedAt           DateTime? // diisi customer saat status DIPROSES
   cancelRequestReason         String?   @db.Text
+  cancelRequestRejectedAt     DateTime? // waktu admin menolak permintaan pembatalan
   cancelRequestRejectionNote  String?   @db.Text
+  completedAt                 DateTime? // waktu pesanan ditandai SELESAI
 
   // Refund manual (admin transfer sendiri, lalu tandai di sini)
   refundedAt DateTime?

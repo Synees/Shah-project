@@ -6,6 +6,8 @@ import {
   approveCancelRequest,
   approveCustomerOrder,
   completeOrder,
+  markOrderRefunded,
+  rejectCancelRequest,
   rejectCustomerOrder,
   rejectPaymentProof,
   verifyPaymentProof,
@@ -73,6 +75,26 @@ export async function approveCancelAdminAction(
 ): Promise<OrderMutationResult> {
   await requireAdmin();
   const res = await approveCancelRequest(orderId);
+  if (res.ok) revalidateOrderPaths();
+  return res;
+}
+
+export async function rejectCancelAdminAction(
+  orderId: string,
+  reason: string
+): Promise<OrderMutationResult> {
+  await requireAdmin();
+  const res = await rejectCancelRequest(orderId, reason);
+  if (res.ok) revalidateOrderPaths();
+  return res;
+}
+
+export async function markRefundedAdminAction(
+  orderId: string,
+  refundNote?: string
+): Promise<OrderMutationResult> {
+  await requireAdmin();
+  const res = await markOrderRefunded(orderId, refundNote);
   if (res.ok) revalidateOrderPaths();
   return res;
 }

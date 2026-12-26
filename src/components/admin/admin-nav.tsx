@@ -15,7 +15,8 @@ const NAV_ITEMS = [
   { href: "/admin/boks", label: "Tipe Boks", exact: false },
 ];
 
-export function AdminNav({ adminName }: AdminNavProps) {
+export function AdminNav({ adminName: _adminName }: AdminNavProps) {
+  void _adminName;
   const pathname = usePathname();
   const router = useRouter();
 

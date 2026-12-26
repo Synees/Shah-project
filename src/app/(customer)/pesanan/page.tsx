@@ -4,6 +4,10 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { sweepExpiredOrders } from "@/lib/quota";
 import { formatDateDisplay, formatDateTimeWIB } from "@/lib/time";
+import {
+  getOrderNotice,
+  hasActiveOrVerifiedPayment,
+} from "@/lib/order-notice";
 import { siteConfig } from "@/lib/site-config";
 import { createWhatsAppLink } from "@/lib/whatsapp";
 import {
@@ -35,13 +39,27 @@ export default async function CustomerOrdersPage() {
       },
       payments: {
         orderBy: { createdAt: "desc" },
-        take: 1,
       },
     },
   });
 
   const orderViews: CustomerOrderView[] = orders.map((order) => {
     const lastPayment = order.payments[0] ?? null;
+    const notice = getOrderNotice({
+      status: order.status,
+      totalAmount: order.totalAmount,
+      cancelledAt: order.cancelledAt,
+      cancelledBy: order.cancelledBy,
+      cancelReason: order.cancelReason,
+      cancelRequestedAt: order.cancelRequestedAt,
+      cancelRequestRejectedAt: order.cancelRequestRejectedAt,
+      cancelRequestRejectionNote: order.cancelRequestRejectionNote,
+      rejectionReason: order.rejectionReason,
+      completedAt: order.completedAt,
+      refundedAt: order.refundedAt,
+      hasActiveOrVerifiedPayment: hasActiveOrVerifiedPayment(order.payments),
+    });
+
     return {
       id: order.id,
       orderCode: order.orderCode,
@@ -56,10 +74,11 @@ export default async function CustomerOrdersPage() {
       paymentDeadlineStr: order.paymentDeadline
         ? formatDateTimeWIB(order.paymentDeadline)
         : null,
-      rejectionReason: order.rejectionReason,
-      cancelRequestedAtStr: order.cancelRequestedAt
-        ? formatDateTimeWIB(order.cancelRequestedAt)
-        : null,
+      notice,
+      canRequestCancel:
+        order.status === "DIPROSES" &&
+        !order.cancelRequestedAt &&
+        !order.cancelRequestRejectedAt,
       lastPaymentStatus: lastPayment?.status ?? null,
       lastPaymentRejectionNote: lastPayment?.rejectionNote ?? null,
       items: order.items.map((item) => ({
@@ -81,7 +100,7 @@ export default async function CustomerOrdersPage() {
     whatsappHref: siteConfig.whatsappNumber
       ? createWhatsAppLink(
           siteConfig.whatsappNumber,
-          "Halo Shah Project, saya ingin menanyakan informasi rekening pembayaran pesanan."
+          "Halo, saya ingin menanyakan terkait pembatalan pesanan."
         )
       : null,
   };

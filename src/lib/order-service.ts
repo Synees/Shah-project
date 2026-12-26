@@ -636,20 +636,49 @@ export async function completeOrder(
     return { ok: false, error: "ID pesanan tidak valid." };
   }
 
+  const existing = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: {
+      status: true,
+      cancelRequestedAt: true,
+      cancelRequestRejectedAt: true,
+    },
+  });
+
+  if (!existing || existing.status !== OrderStatus.DIPROSES) {
+    return {
+      ok: false,
+      error: "Pesanan tidak ditemukan atau tidak sedang dalam proses.",
+    };
+  }
+
+  if (existing.cancelRequestedAt && !existing.cancelRequestRejectedAt) {
+    return {
+      ok: false,
+      error:
+        "Pesanan memiliki permintaan pembatalan yang belum diputuskan. Setujui atau tolak permintaan pembatalan terlebih dahulu.",
+    };
+  }
+
   const updated = await prisma.order.updateMany({
     where: {
       id: orderId,
       status: OrderStatus.DIPROSES,
+      OR: [
+        { cancelRequestedAt: null },
+        { cancelRequestRejectedAt: { not: null } },
+      ],
     },
     data: {
       status: OrderStatus.SELESAI,
+      completedAt: new Date(),
     },
   });
 
   if (updated.count !== 1) {
     return {
       ok: false,
-      error: "Pesanan tidak ditemukan atau tidak sedang dalam proses.",
+      error: "Pesanan gagal ditandai selesai. Muat ulang halaman dan coba lagi.",
     };
   }
 
@@ -668,6 +697,7 @@ export async function approveCancelRequest(
       id: orderId,
       status: OrderStatus.DIPROSES,
       cancelRequestedAt: { not: null },
+      cancelRequestRejectedAt: null,
     },
     data: {
       status: OrderStatus.DIBATALKAN,
@@ -680,6 +710,76 @@ export async function approveCancelRequest(
     return {
       ok: false,
       error: "Permintaan pembatalan tidak ditemukan atau sudah diproses.",
+    };
+  }
+
+  return { ok: true };
+}
+
+export async function rejectCancelRequest(
+  orderId: string,
+  reason: string
+): Promise<OrderMutationResult> {
+  if (!orderId) {
+    return { ok: false, error: "ID pesanan tidak valid." };
+  }
+
+  const cleanReason = (reason ?? "").trim();
+  if (cleanReason.length < 5 || cleanReason.length > 500) {
+    return {
+      ok: false,
+      error: "Alasan penolakan wajib diisi (5–500 karakter).",
+    };
+  }
+
+  const updated = await prisma.order.updateMany({
+    where: {
+      id: orderId,
+      status: OrderStatus.DIPROSES,
+      cancelRequestedAt: { not: null },
+      cancelRequestRejectedAt: null,
+    },
+    data: {
+      cancelRequestRejectedAt: new Date(),
+      cancelRequestRejectionNote: cleanReason,
+    },
+  });
+
+  if (updated.count !== 1) {
+    return {
+      ok: false,
+      error: "Permintaan pembatalan tidak ditemukan atau sudah diproses.",
+    };
+  }
+
+  return { ok: true };
+}
+
+export async function markOrderRefunded(
+  orderId: string,
+  refundNote?: string
+): Promise<OrderMutationResult> {
+  if (!orderId) {
+    return { ok: false, error: "ID pesanan tidak valid." };
+  }
+
+  const cleanNote = (refundNote ?? "").trim() || null;
+  const updated = await prisma.order.updateMany({
+    where: {
+      id: orderId,
+      status: OrderStatus.DIBATALKAN,
+      refundedAt: null,
+    },
+    data: {
+      refundedAt: new Date(),
+      refundNote: cleanNote,
+    },
+  });
+
+  if (updated.count !== 1) {
+    return {
+      ok: false,
+      error: "Pesanan tidak ditemukan, bukan status dibatalkan, atau sudah ditandai refund.",
     };
   }
 

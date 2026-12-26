@@ -171,7 +171,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
 
       {/* Pesan Sukses */}
       {successMessage && (
-        <div className="p-4 bg-[#F2EBE1] border-l-2 border-[#7B5841] text-xs text-[#2B211A] font-sans flex items-center justify-between">
+        <div className="page-enter p-4 bg-[#F2EBE1] border-l-2 border-[#7B5841] text-xs text-[#2B211A] font-sans flex items-center justify-between">
           <span>{successMessage}</span>
           <button
             type="button"
@@ -184,7 +184,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
       )}
 
       {error && !isModalOpen && (
-        <div className="p-4 bg-red-50 border-l-2 border-red-500 text-xs text-red-800 font-sans flex items-center justify-between">
+        <div className="page-enter p-4 bg-red-50 border-l-2 border-red-500 text-xs text-red-800 font-sans flex items-center justify-between">
           <span>{error}</span>
           <button
             type="button"
@@ -199,7 +199,7 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
       {/* MODAL / DRAWER TAMBAH & EDIT BOKS */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px]">
-          <div className="w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/40 rounded-2xl shadow-[var(--shadow-soft)] max-h-[92vh] flex flex-col overflow-hidden">
+          <div className="page-enter w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/40 rounded-2xl shadow-[var(--shadow-soft)] max-h-[92vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#B8926A]/30 bg-[#F2EBE1]/70">
               <div>
