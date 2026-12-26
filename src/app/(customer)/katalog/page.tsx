@@ -2,6 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { ProductCategory } from "@prisma/client";
+import { FadeSection } from "@/components/customer/fade-section";
+import { TiltedCardWrapper } from "@/components/customer/tilted-card-wrapper";
 
 export const dynamic = "force-dynamic";
 
@@ -166,51 +168,54 @@ export default async function KatalogPage({ searchParams }: KatalogPageProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-          {products.map((product) => (
-            <Link
-              key={product.id}
-              href={`/katalog/${product.id}`}
-              className="group border border-[#B8926A]/35 bg-[#FAF7F2] hover:border-[#4E3626]/65 rounded-3xl shadow-[var(--shadow-soft)] p-3.5 transition-colors flex flex-col"
-            >
-              <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2EBE1] border border-[#B8926A]/25 rounded-t-full">
-                <Image
-                  src={product.imageUrl}
-                  alt={product.name}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  unoptimized={product.imageUrl.startsWith("data:")}
-                />
-              </div>
-
-              <div className="pt-4 px-2 pb-2 flex-1 flex flex-col justify-between gap-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.14em] text-[#8A6A3F] font-sans">
-                    <span>{product.category}</span>
-                    {product.boxType && (
-                      <span className="text-[#7B5841] truncate">
-                        {product.boxType.name}
-                      </span>
-                    )}
+          {products.map((product, idx) => (
+            <FadeSection key={product.id} delayMs={(idx % 3) * 80}>
+              <TiltedCardWrapper className="h-full">
+                <Link
+                  href={`/katalog/${product.id}`}
+                  className="group border border-[#B8926A]/35 bg-[#FAF7F2] hover:border-[#4E3626]/65 rounded-3xl shadow-[var(--shadow-soft)] p-3.5 transition-colors flex flex-col h-full"
+                >
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2EBE1] border border-[#B8926A]/25 rounded-t-full">
+                    <Image
+                      src={product.imageUrl}
+                      alt={product.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      unoptimized={product.imageUrl.startsWith("data:")}
+                    />
                   </div>
-                  <h2 className="font-heading text-2xl text-[#2B211A] leading-snug">
-                    {product.name}
-                  </h2>
-                  <p className="text-xs text-[#6E5A4B] font-sans line-clamp-2 leading-relaxed">
-                    {product.description}
-                  </p>
-                </div>
 
-                <div className="pt-3 border-t border-[#B8926A]/20 flex items-center justify-between">
-                  <p className="text-sm font-medium text-[#4E3626] font-sans tabular-nums">
-                    {formatRupiah(product.price)}
-                  </p>
-                  <span className="text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] group-hover:text-[#2B211A] font-sans">
-                    Lihat Detail &rarr;
-                  </span>
-                </div>
-              </div>
-            </Link>
+                  <div className="pt-4 px-2 pb-2 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.14em] text-[#8A6A3F] font-sans">
+                        <span>{product.category}</span>
+                        {product.boxType && (
+                          <span className="text-[#7B5841] truncate">
+                            {product.boxType.name}
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="font-heading text-2xl text-[#2B211A] leading-snug">
+                        {product.name}
+                      </h2>
+                      <p className="text-xs text-[#6E5A4B] font-sans line-clamp-2 leading-relaxed">
+                        {product.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-[#B8926A]/20 flex items-center justify-between">
+                      <p className="text-sm font-medium text-[#4E3626] font-sans tabular-nums">
+                        {formatRupiah(product.price)}
+                      </p>
+                      <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] group-hover:text-[#2B211A] font-sans transition-transform duration-300 group-hover:translate-x-1">
+                        Lihat Detail &rarr;
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </TiltedCardWrapper>
+            </FadeSection>
           ))}
         </div>
       )}
