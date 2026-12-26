@@ -12,11 +12,13 @@ import {
   approveCancelAdminAction,
   approveOrderAdminAction,
   completeOrderAdminAction,
+  markRefundedAdminAction,
   rejectCancelAdminAction,
   rejectOrderAdminAction,
   rejectPaymentAdminAction,
   verifyPaymentAdminAction,
 } from "@/lib/actions/admin-order";
+import { createWhatsAppLink } from "@/lib/whatsapp";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 export interface AdminOrderItemView {
@@ -129,6 +131,8 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
   } | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [confirmAction, setConfirmAction] = useState<ConfirmActionState>(null);
+  const [refundTarget, setRefundTarget] = useState<AdminOrderView | null>(null);
+  const [refundNote, setRefundNote] = useState("");
   const [previewProofUrl, setPreviewProofUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -227,6 +231,34 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
     });
   }
 
+  function handleRefundSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!refundTarget) return;
+
+    setError(null);
+    setSuccess(null);
+    startTransition(async () => {
+      const res = await markRefundedAdminAction(refundTarget.id, refundNote);
+      if (res.ok) {
+        setSuccess(
+          `Pengembalian dana untuk ${refundTarget.orderCode} berhasil ditandai.`
+        );
+        setRefundTarget(null);
+        setRefundNote("");
+        router.refresh();
+      } else {
+        setError(res.error ?? "Gagal menandai pengembalian dana.");
+      }
+    });
+  }
+
+  function buildOrderWhatsAppHref(order: AdminOrderView): string | null {
+    if (!order.customerWhatsapp) return null;
+    const statusLabel = STATUS_BADGE[order.status].label;
+    const message = `Halo Kak ${order.customerName}, kami dari *Shah Project* menginformasikan update pesanan *${order.orderCode}* (Acara: ${order.eventDateStr}). Status saat ini: *${statusLabel}*. Total: ${formatRupiah(order.totalAmount)}.`;
+    return createWhatsAppLink(order.customerWhatsapp, message);
+  }
+
   const filterTabs: Array<{ key: FilterTab; label: string }> = [
     { key: "SEMUA", label: "Semua" },
     { key: OrderStatus.MENUNGGU_KONFIRMASI, label: "Menunggu Konfirmasi" },
@@ -241,7 +273,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
   return (
     <div className="space-y-6">
       {success && (
-        <div className="p-4 bg-[#F2EBE1] border-l-2 border-[#7B5841] text-xs text-[#2B211A] font-sans flex items-center justify-between">
+        <div className="page-enter p-4 bg-[#F2EBE1] border-l-2 border-[#7B5841] text-xs text-[#2B211A] font-sans flex items-center justify-between">
           <span>{success}</span>
           <button
             type="button"
@@ -254,7 +286,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
       )}
 
       {error && (
-        <div className="p-4 bg-red-50 border-l-2 border-red-500 text-xs text-red-800 font-sans flex items-center justify-between">
+        <div className="page-enter p-4 bg-red-50 border-l-2 border-red-500 text-xs text-red-800 font-sans flex items-center justify-between">
           <span>{error}</span>
           <button
             type="button"
@@ -404,8 +436,41 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                 {/* Aksi Kontekstual */}
                 {(order.status === OrderStatus.MENUNGGU_KONFIRMASI ||
                   order.status === OrderStatus.MENUNGGU_VERIFIKASI_PEMBAYARAN ||
-                  order.status === OrderStatus.DIPROSES) && (
+                  order.status === OrderStatus.DIPROSES ||
+                  order.needsRefund ||
+                  order.customerWhatsapp) && (
                   <div className="px-6 py-4 bg-[#FAF7F2] space-y-4">
+                    {order.customerWhatsapp && (
+                      <div className="flex justify-end">
+                        <a
+                          href={buildOrderWhatsAppHref(order) ?? "#"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-[#4E3626] hover:text-[#2B211A] border border-[#B8926A]/50 hover:border-[#4E3626] px-3.5 py-1.5 rounded-full font-sans transition-colors"
+                        >
+                          Kirim Update via WhatsApp &rarr;
+                        </a>
+                      </div>
+                    )}
+
+                    {order.needsRefund && (
+                      <div className="p-3 bg-red-50 border-l-2 border-red-400 text-xs text-red-800 font-sans flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <span>
+                          Pesanan dibatalkan dan memiliki pembayaran aktif. Segera lakukan transfer refund lalu tandai di sini.
+                        </span>
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => {
+                            setRefundNote("");
+                            setRefundTarget(order);
+                          }}
+                          className="h-9 px-4 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.12em] font-sans rounded-full cursor-pointer flex-shrink-0"
+                        >
+                          Tandai Sudah Dikembalikan
+                        </button>
+                      </div>
+                    )}
                     {/* Status: MENUNGGU_KONFIRMASI */}
                     {order.status === OrderStatus.MENUNGGU_KONFIRMASI && (
                       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -608,7 +673,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-5 space-y-4"
+            className="page-enter w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-5 space-y-4"
           >
             <div className="flex items-center justify-between border-b border-[#B8926A]/30 pb-3">
               <h3 className="font-heading text-2xl text-[#4E3626]">
@@ -644,7 +709,7 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
           <form
             onSubmit={handleRejectSubmit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-6 space-y-5"
+            className="page-enter w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-6 space-y-5"
           >
             <h3 className="font-heading text-2xl text-[#4E3626]">
               {rejectModal.type === "order"
@@ -680,6 +745,52 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                 className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full cursor-pointer"
               >
                 {isPending ? "Memproses..." : "Kirim Penolakan"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal Tandai Refund */}
+      {refundTarget && (
+        <div
+          onClick={() => setRefundTarget(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]"
+        >
+          <form
+            onSubmit={handleRefundSubmit}
+            onClick={(e) => e.stopPropagation()}
+            className="page-enter w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-6 space-y-5"
+          >
+            <h3 className="font-heading text-2xl text-[#4E3626]">
+              Tandai Refund {refundTarget.orderCode}
+            </h3>
+            <div className="space-y-1.5">
+              <label className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
+                Catatan / Referensi Transfer (Opsional)
+              </label>
+              <textarea
+                rows={2}
+                value={refundNote}
+                onChange={(e) => setRefundNote(e.target.value)}
+                placeholder="Contoh: Transfer BCA Ref #123456"
+                className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-3 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
+              />
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setRefundTarget(null)}
+                className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] font-sans cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={isPending}
+                className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full cursor-pointer"
+              >
+                {isPending ? "Menyimpan..." : "Simpan Status Refund"}
               </button>
             </div>
           </form>
