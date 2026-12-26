@@ -18,6 +18,7 @@ export interface ProductItemData {
   description: string;
   imageUrl: string;
   isActive: boolean;
+  isFeatured: boolean;
 }
 
 export interface ProductActionResult {
@@ -34,7 +35,10 @@ export interface ProductInputData {
   description: string;
   imageUrl: string;
   isActive?: boolean;
+  isFeatured?: boolean;
 }
+
+const MAX_FEATURED_PRODUCTS = 3;
 
 export async function createProduct(
   data: ProductInputData
@@ -48,6 +52,7 @@ export async function createProduct(
   const category = data.category;
   let boxTypeId = data.boxTypeId ? data.boxTypeId.trim() : null;
   const isActive = data.isActive ?? true;
+  const isFeatured = isActive ? Boolean(data.isFeatured) : false;
 
   if (!name) {
     return { success: false, error: "Nama produk wajib diisi." };
@@ -84,26 +89,42 @@ export async function createProduct(
   }
 
   try {
-    const created = await prisma.product.create({
-      data: {
-        name,
-        category,
-        boxTypeId,
-        price: Math.floor(price),
-        description,
-        imageUrl,
-        isActive,
-      },
-      include: {
-        boxType: {
-          select: {
-            id: true,
-            name: true,
+    const created = await prisma.$transaction(async (tx) => {
+      if (isFeatured) {
+        const featuredCount = await tx.product.count({
+          where: { isFeatured: true, isActive: true },
+        });
+        if (featuredCount >= MAX_FEATURED_PRODUCTS) {
+          throw new Error(
+            `Maksimal ${MAX_FEATURED_PRODUCTS} produk unggulan yang dapat ditampilkan di beranda. Nonaktifkan salah satu produk unggulan terlebih dahulu.`
+          );
+        }
+      }
+
+      return tx.product.create({
+        data: {
+          name,
+          category,
+          boxTypeId,
+          price: Math.floor(price),
+          description,
+          imageUrl,
+          isActive,
+          isFeatured,
+        },
+        include: {
+          boxType: {
+            select: {
+              id: true,
+              name: true,
+            },
           },
         },
-      },
+      });
     });
 
+    revalidatePath("/");
+    revalidatePath("/katalog");
     revalidatePath("/admin/katalog");
     revalidatePath("/admin/boks");
     return { success: true, data: created };
@@ -111,7 +132,10 @@ export async function createProduct(
     console.error("[createProduct]", err);
     return {
       success: false,
-      error: "Gagal menyimpan produk ke katalog. Silakan coba lagi.",
+      error:
+        err instanceof Error && err.message.includes("Maksimal")
+          ? err.message
+          : "Gagal menyimpan produk ke katalog. Silakan coba lagi.",
     };
   }
 }
@@ -133,6 +157,7 @@ export async function updateProduct(
   const category = data.category;
   let boxTypeId = data.boxTypeId ? data.boxTypeId.trim() : null;
   const isActive = data.isActive ?? true;
+  const isFeatured = isActive ? Boolean(data.isFeatured) : false;
 
   if (!name) {
     return { success: false, error: "Nama produk wajib diisi." };
@@ -169,27 +194,47 @@ export async function updateProduct(
   }
 
   try {
-    const updated = await prisma.product.update({
-      where: { id },
-      data: {
-        name,
-        category,
-        boxTypeId,
-        price: Math.floor(price),
-        description,
-        imageUrl,
-        isActive,
-      },
-      include: {
-        boxType: {
-          select: {
-            id: true,
-            name: true,
+    const updated = await prisma.$transaction(async (tx) => {
+      if (isFeatured) {
+        const featuredCount = await tx.product.count({
+          where: {
+            isFeatured: true,
+            isActive: true,
+            id: { not: id },
+          },
+        });
+        if (featuredCount >= MAX_FEATURED_PRODUCTS) {
+          throw new Error(
+            `Maksimal ${MAX_FEATURED_PRODUCTS} produk unggulan yang dapat ditampilkan di beranda. Nonaktifkan salah satu produk unggulan terlebih dahulu.`
+          );
+        }
+      }
+
+      return tx.product.update({
+        where: { id },
+        data: {
+          name,
+          category,
+          boxTypeId,
+          price: Math.floor(price),
+          description,
+          imageUrl,
+          isActive,
+          isFeatured,
+        },
+        include: {
+          boxType: {
+            select: {
+              id: true,
+              name: true,
+            },
           },
         },
-      },
+      });
     });
 
+    revalidatePath("/");
+    revalidatePath("/katalog");
     revalidatePath("/admin/katalog");
     revalidatePath("/admin/boks");
     return { success: true, data: updated };
@@ -197,7 +242,10 @@ export async function updateProduct(
     console.error("[updateProduct]", err);
     return {
       success: false,
-      error: "Gagal memperbarui produk katalog. Silakan coba lagi.",
+      error:
+        err instanceof Error && err.message.includes("Maksimal")
+          ? err.message
+          : "Gagal memperbarui produk katalog. Silakan coba lagi.",
     };
   }
 }
@@ -214,17 +262,20 @@ export async function toggleProductActive(
   try {
     const existing = await prisma.product.findUnique({
       where: { id },
-      select: { isActive: true },
+      select: { isActive: true, isFeatured: true },
     });
 
     if (!existing) {
       return { success: false, error: "Produk tidak ditemukan." };
     }
 
+    const nextIsActive = !existing.isActive;
     const updated = await prisma.product.update({
       where: { id },
       data: {
-        isActive: !existing.isActive,
+        isActive: nextIsActive,
+        // Saat produk dinonaktifkan, otomatis lepas status unggulan agar slot tidak terkunci
+        ...(nextIsActive ? {} : { isFeatured: false }),
       },
       include: {
         boxType: {
@@ -236,6 +287,8 @@ export async function toggleProductActive(
       },
     });
 
+    revalidatePath("/");
+    revalidatePath("/katalog");
     revalidatePath("/admin/katalog");
     return { success: true, data: updated };
   } catch (err) {
@@ -243,6 +296,77 @@ export async function toggleProductActive(
     return {
       success: false,
       error: "Gagal mengubah status aktif produk.",
+    };
+  }
+}
+
+export async function toggleProductFeatured(
+  id: string
+): Promise<ProductActionResult> {
+  await requireAdmin();
+
+  if (!id) {
+    return { success: false, error: "ID produk tidak valid." };
+  }
+
+  try {
+    const updated = await prisma.$transaction(async (tx) => {
+      const existing = await tx.product.findUnique({
+        where: { id },
+        select: { isActive: true, isFeatured: true },
+      });
+
+      if (!existing) {
+        throw new Error("Produk tidak ditemukan.");
+      }
+
+      const nextFeatured = !existing.isFeatured;
+      if (nextFeatured) {
+        if (!existing.isActive) {
+          throw new Error(
+            "Produk nonaktif tidak dapat ditampilkan di beranda. Aktifkan produk terlebih dahulu."
+          );
+        }
+
+        const featuredCount = await tx.product.count({
+          where: {
+            isFeatured: true,
+            isActive: true,
+            id: { not: id },
+          },
+        });
+        if (featuredCount >= MAX_FEATURED_PRODUCTS) {
+          throw new Error(
+            `Maksimal ${MAX_FEATURED_PRODUCTS} produk unggulan yang dapat ditampilkan di beranda. Nonaktifkan salah satu produk unggulan terlebih dahulu.`
+          );
+        }
+      }
+
+      return tx.product.update({
+        where: { id },
+        data: { isFeatured: nextFeatured },
+        include: {
+          boxType: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      });
+    });
+
+    revalidatePath("/");
+    revalidatePath("/admin/katalog");
+    return { success: true, data: updated };
+  } catch (err) {
+    console.error("[toggleProductFeatured]", err);
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Gagal mengubah status unggulan produk.",
     };
   }
 }
