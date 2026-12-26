@@ -754,3 +754,34 @@ export async function rejectCancelRequest(
 
   return { ok: true };
 }
+
+export async function markOrderRefunded(
+  orderId: string,
+  refundNote?: string
+): Promise<OrderMutationResult> {
+  if (!orderId) {
+    return { ok: false, error: "ID pesanan tidak valid." };
+  }
+
+  const cleanNote = (refundNote ?? "").trim() || null;
+  const updated = await prisma.order.updateMany({
+    where: {
+      id: orderId,
+      status: OrderStatus.DIBATALKAN,
+      refundedAt: null,
+    },
+    data: {
+      refundedAt: new Date(),
+      refundNote: cleanNote,
+    },
+  });
+
+  if (updated.count !== 1) {
+    return {
+      ok: false,
+      error: "Pesanan tidak ditemukan, bukan status dibatalkan, atau sudah ditandai refund.",
+    };
+  }
+
+  return { ok: true };
+}
