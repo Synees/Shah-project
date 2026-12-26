@@ -23,7 +23,7 @@ export async function CustomerNavbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 border-b border-[#B8926A]/35 relative">
+    <header className="sticky top-0 z-40 bg-[#FAF7F2] border-b border-[#B8926A]/35 relative">
       <div className="max-w-7xl mx-auto px-6 sm:px-10 h-20 flex items-center justify-between gap-6">
         {/* Brand */}
         <Link
@@ -53,7 +53,7 @@ export async function CustomerNavbar() {
             <Link
               key={item.href}
               href={item.href}
-              className="text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] hover:text-[#2B211A] font-sans transition-colors whitespace-nowrap"
+              className="relative pb-1 text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] hover:text-[#2B211A] font-sans transition-colors whitespace-nowrap after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-px after:w-full after:bg-[#4E3626] after:origin-left after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300"
             >
               {item.label}
             </Link>
