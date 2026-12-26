@@ -50,12 +50,13 @@ export function MobileNav({ links, isLoggedIn, signOutAction }: MobileNavProps) 
           className="absolute left-0 right-0 top-full bg-[#FAF7F2] border-b border-[#B8926A]/35 px-6 py-6 space-y-4 z-40"
         >
           <nav aria-label="Navigasi seluler" className="flex flex-col space-y-3">
-            {links.map((item) => (
+            {links.map((item, idx) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setIsOpen(false)}
-                className="text-xs uppercase tracking-[0.16em] text-[#4E3626] hover:text-[#2B211A] py-1.5 font-sans"
+                style={{ animationDelay: `${idx * 45}ms` }}
+                className="hero-enter-1 text-xs uppercase tracking-[0.16em] text-[#4E3626] hover:text-[#2B211A] py-1.5 font-sans"
               >
                 {item.label}
               </Link>
