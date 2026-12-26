@@ -80,11 +80,13 @@ model Product {
   description String          @db.Text
   imageUrl    String
   isActive    Boolean         @default(true)
+  isFeatured  Boolean         @default(false)
   orderItems  OrderItem[]
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
   @@index([category, isActive])
+  @@index([isFeatured, isActive])
 }
 
 model Order {
