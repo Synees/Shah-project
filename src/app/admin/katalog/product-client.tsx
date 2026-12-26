@@ -10,6 +10,7 @@ import {
   createProduct,
   updateProduct,
   toggleProductActive,
+  toggleProductFeatured,
   deleteProduct,
   type ProductInputData,
 } from "@/lib/actions/product";
@@ -33,6 +34,7 @@ export interface ProductItem {
   description: string;
   imageUrl: string;
   isActive: boolean;
+  isFeatured: boolean;
 }
 
 interface ProductClientProps {
@@ -76,6 +78,7 @@ export function ProductClient({
   const [formDescription, setFormDescription] = useState("");
   const [formImageUrl, setFormImageUrl] = useState<string>("");
   const [formIsActive, setFormIsActive] = useState<boolean>(true);
+  const [formIsFeatured, setFormIsFeatured] = useState<boolean>(false);
 
   // Upload & feedback states
   const [isUploading, setIsUploading] = useState(false);
@@ -103,6 +106,7 @@ export function ProductClient({
     setFormDescription("");
     setFormImageUrl("");
     setFormIsActive(true);
+    setFormIsFeatured(false);
     setError(null);
     setSuccessMessage(null);
     setUploadStatus("");
@@ -118,6 +122,7 @@ export function ProductClient({
     setFormDescription(prod.description);
     setFormImageUrl(prod.imageUrl);
     setFormIsActive(prod.isActive);
+    setFormIsFeatured(prod.isFeatured);
     setError(null);
     setSuccessMessage(null);
     setUploadStatus("");
@@ -229,6 +234,7 @@ export function ProductClient({
       description: trimmedDesc,
       imageUrl: cleanImageUrl,
       isActive: formIsActive,
+      isFeatured: formIsActive ? formIsFeatured : false,
     };
 
     startTransition(async () => {
@@ -265,24 +271,61 @@ export function ProductClient({
 
   function handleToggleActive(prod: ProductItem) {
     setError(null);
-    // Optimistic immediate update
+    const nextIsActive = !prod.isActive;
+    // Optimistic immediate update (ikut reset isFeatured bila dinonaktifkan)
     setProducts((prev) =>
-      prev.map((p) => (p.id === prod.id ? { ...p, isActive: !p.isActive } : p))
+      prev.map((p) =>
+        p.id === prod.id
+          ? {
+              ...p,
+              isActive: nextIsActive,
+              isFeatured: nextIsActive ? p.isFeatured : false,
+            }
+          : p
+      )
     );
 
     startTransition(async () => {
       const res = await toggleProductActive(prod.id);
       if (res.success) {
+        if (res.data) {
+          setProducts((prev) =>
+            prev.map((p) => (p.id === prod.id ? res.data! : p))
+          );
+        }
         setSuccessMessage(
-          `Status "${prod.name}" berhasil diubah menjadi ${!prod.isActive ? "Aktif" : "Nonaktif"}.`
+          `Status "${prod.name}" berhasil diubah menjadi ${nextIsActive ? "Aktif" : "Nonaktif"}.`
         );
         router.refresh();
       } else {
         // Rollback on error
         setProducts((prev) =>
-          prev.map((p) => (p.id === prod.id ? { ...p, isActive: prod.isActive } : p))
+          prev.map((p) => (p.id === prod.id ? prod : p))
         );
         setError(res.error ?? "Gagal mengubah status aktif produk.");
+      }
+    });
+  }
+
+  function handleToggleFeatured(prod: ProductItem) {
+    setError(null);
+    setSuccessMessage(null);
+
+    startTransition(async () => {
+      const res = await toggleProductFeatured(prod.id);
+      if (res.success && res.data) {
+        const saved = res.data;
+        setProducts((prev) =>
+          prev.map((p) => (p.id === saved.id ? saved : p))
+        );
+        setSuccessMessage(
+          saved.isFeatured
+            ? `"${saved.name}" kini ditampilkan di hero beranda.`
+            : `"${saved.name}" dihapus dari hero beranda.`
+        );
+        router.refresh();
+      } else {
+        setError(res.error ?? "Gagal mengubah status unggulan beranda.");
       }
     });
   }
@@ -328,7 +371,7 @@ export function ProductClient({
 
       {/* Global Alerts */}
       {successMessage && (
-        <div className="p-4 bg-[#F2EBE1] border-l-2 border-[#7B5841] text-xs text-[#2B211A] font-sans flex items-center justify-between">
+        <div className="page-enter p-4 bg-[#F2EBE1] border-l-2 border-[#7B5841] text-xs text-[#2B211A] font-sans flex items-center justify-between">
           <span>{successMessage}</span>
           <button
             type="button"
@@ -341,7 +384,7 @@ export function ProductClient({
       )}
 
       {error && !isModalOpen && (
-        <div className="p-4 bg-red-50 border-l-2 border-red-500 text-xs text-red-800 font-sans flex items-center justify-between">
+        <div className="page-enter p-4 bg-red-50 border-l-2 border-red-500 text-xs text-red-800 font-sans flex items-center justify-between">
           <span>{error}</span>
           <button
             type="button"
@@ -382,7 +425,7 @@ export function ProductClient({
       {/* MODAL / DRAWER FORM EDIT & TAMBAH */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px]">
-          <div className="w-full max-w-2xl bg-[#FAF7F2] border border-[#B8926A]/40 rounded-2xl shadow-[var(--shadow-soft)] max-h-[92vh] flex flex-col overflow-hidden">
+          <div className="page-enter w-full max-w-2xl bg-[#FAF7F2] border border-[#B8926A]/40 rounded-2xl shadow-[var(--shadow-soft)] max-h-[92vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#B8926A]/30 bg-[#F2EBE1]/70">
               <div>
@@ -651,16 +694,38 @@ export function ProductClient({
               </div>
 
               {/* Status Publikasi */}
-              <div className="border-t border-[#B8926A]/25 pt-4">
+              <div className="border-t border-[#B8926A]/25 pt-4 space-y-3">
                 <label className="flex items-center gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formIsActive}
-                    onChange={(e) => setFormIsActive(e.target.checked)}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setFormIsActive(next);
+                      if (!next) setFormIsFeatured(false);
+                    }}
                     className="w-4 h-4 accent-[#4E3626] rounded-xl cursor-pointer"
                   />
                   <span className="text-xs font-sans text-[#2B211A]">
                     Tampilkan katalog ini secara aktif di katalog publik
+                  </span>
+                </label>
+
+                <label
+                  className={`flex items-center gap-2.5 ${
+                    formIsActive ? "cursor-pointer" : "opacity-50 cursor-not-allowed"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    disabled={!formIsActive}
+                    checked={formIsActive && formIsFeatured}
+                    onChange={(e) => setFormIsFeatured(e.target.checked)}
+                    className="w-4 h-4 accent-[#4E3626] rounded-xl cursor-pointer disabled:cursor-not-allowed"
+                  />
+                  <span className="text-xs font-sans text-[#2B211A]">
+                    Tampilkan di beranda{" "}
+                    <span className="text-[#8A6A3F]">(maksimal 3 produk unggulan)</span>
                   </span>
                 </label>
               </div>
@@ -794,19 +859,37 @@ export function ProductClient({
 
                   {/* Status Toggle Cepat */}
                   <td className="py-3 px-4 text-center">
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => handleToggleActive(prod)}
-                      className={`px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] font-sans rounded-xl border transition-colors cursor-pointer ${
-                        prod.isActive
-                          ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
-                          : "bg-stone-100 border-stone-300 text-stone-600 hover:bg-stone-200"
-                      }`}
-                      title="Klik untuk ubah status aktif/nonaktif"
-                    >
-                      {prod.isActive ? "Aktif" : "Nonaktif"}
-                    </button>
+                    <div className="flex flex-col items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => handleToggleActive(prod)}
+                        className={`px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] font-sans rounded-xl border transition-colors cursor-pointer ${
+                          prod.isActive
+                            ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
+                            : "bg-stone-100 border-stone-300 text-stone-600 hover:bg-stone-200"
+                        }`}
+                        title="Klik untuk ubah status aktif/nonaktif"
+                      >
+                        {prod.isActive ? "Aktif" : "Nonaktif"}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={isPending || !prod.isActive}
+                        onClick={() => handleToggleFeatured(prod)}
+                        className={`px-2.5 py-0.5 text-[10px] uppercase tracking-[0.12em] font-sans rounded-full border transition-colors ${
+                          !prod.isActive
+                            ? "bg-stone-50 border-stone-200 text-stone-400 cursor-not-allowed"
+                            : prod.isFeatured
+                            ? "bg-[#F2EBE1] border-[#B8926A] text-[#4E3626] font-medium cursor-pointer"
+                            : "bg-transparent border-[#B8926A]/35 text-[#8A6A3F] hover:border-[#4E3626] hover:text-[#4E3626] cursor-pointer"
+                        }`}
+                        title="Tampilkan di beranda (maks. 3 produk)"
+                      >
+                        {prod.isFeatured ? "Unggulan Beranda" : "Tampilkan di Beranda"}
+                      </button>
+                    </div>
                   </td>
 
                   {/* Aksi */}
