@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ProductCategory } from "@prisma/client";
 import { DateAvailabilityChecker } from "@/components/customer/date-availability-checker";
+import { FadeSection } from "@/components/customer/fade-section";
+import Magnet from "@/components/Magnet";
 import { getBookingDateBoundsWIB } from "@/lib/availability";
 
 export const dynamic = "force-dynamic";
@@ -51,9 +53,9 @@ export default async function KatalogDetailPage({
       <div>
         <Link
           href="/katalog"
-          className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] hover:text-[#2B211A] font-sans transition-colors"
+          className="group inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] hover:text-[#2B211A] font-sans transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
           Kembali ke Katalog
         </Link>
       </div>
@@ -99,48 +101,52 @@ export default async function KatalogDetailPage({
           </div>
 
           {/* Ketentuan Waktu & Spesifikasi Boks */}
-          <div className="border border-[#B8926A]/35 bg-[#F2EBE1]/45 p-5 rounded-3xl space-y-4">
-            <div className="space-y-1">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-[#4E3626] font-sans font-medium">
-                Ketentuan Waktu Layanan
-              </p>
-              <p className="text-xs text-[#6E5A4B] font-sans leading-relaxed">
-                {isMahar
-                  ? "Pengerjaan mahar memerlukan waktu minimal 20 hari sebelum tanggal acara."
-                  : "Penyerahan barang seserahan ke studio dilakukan paling lambat 15 hari sebelum tanggal acara (H-15)."}
-              </p>
-            </div>
-
-            {!isMahar && product.boxType && (
-              <div className="pt-3 border-t border-[#B8926A]/25 space-y-1">
+          <FadeSection delayMs={80}>
+            <div className="border border-[#B8926A]/35 bg-[#F2EBE1]/45 p-5 rounded-3xl space-y-4">
+              <div className="space-y-1">
                 <p className="text-[11px] uppercase tracking-[0.16em] text-[#4E3626] font-sans font-medium">
-                  Spesifikasi Tipe Boks: {product.boxType.name}
+                  Ketentuan Waktu Layanan
                 </p>
-                {product.boxType.description && (
-                  <p className="text-xs text-[#6E5A4B] font-sans leading-relaxed">
-                    {product.boxType.description}
-                  </p>
-                )}
-                <p className="text-xs text-[#7B5841] font-sans tabular-nums">
-                  Kapasitas studio: {product.boxType.totalQuota} unit per tanggal acara.
+                <p className="text-xs text-[#6E5A4B] font-sans leading-relaxed">
+                  {isMahar
+                    ? "Pengerjaan mahar memerlukan waktu minimal 20 hari sebelum tanggal acara."
+                    : "Penyerahan barang seserahan ke studio dilakukan paling lambat 15 hari sebelum tanggal acara (H-15)."}
                 </p>
               </div>
-            )}
-          </div>
+
+              {!isMahar && product.boxType && (
+                <div className="pt-3 border-t border-[#B8926A]/25 space-y-1">
+                  <p className="text-[11px] uppercase tracking-[0.16em] text-[#4E3626] font-sans font-medium">
+                    Spesifikasi Tipe Boks: {product.boxType.name}
+                  </p>
+                  {product.boxType.description && (
+                    <p className="text-xs text-[#6E5A4B] font-sans leading-relaxed">
+                      {product.boxType.description}
+                    </p>
+                  )}
+                  <p className="text-xs text-[#7B5841] font-sans tabular-nums">
+                    Kapasitas studio: {product.boxType.totalQuota} unit per tanggal acara.
+                  </p>
+                </div>
+              )}
+            </div>
+          </FadeSection>
 
           {/* CTA Ajukan Pemesanan */}
           <div>
-            <Link
-              href={`/pesan?productId=${product.id}`}
-              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-12 px-8 bg-[#4E3626] hover:bg-[#2B211A] text-white text-xs uppercase tracking-[0.14em] font-sans rounded-full transition-colors"
-            >
-              Ajukan Pemesanan
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <Magnet padding={40} magnetStrength={4}>
+              <Link
+                href={`/pesan?productId=${product.id}`}
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-12 px-8 bg-[#4E3626] hover:bg-[#2B211A] text-white text-xs uppercase tracking-[0.14em] font-sans rounded-full transition-colors"
+              >
+                Ajukan Pemesanan
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </Magnet>
           </div>
 
           {/* Cek Ketersediaan Boks pada Tanggal Acara */}
-          <div className="pt-6 border-t border-[#B8926A]/30 space-y-4">
+          <FadeSection delayMs={140} className="pt-6 border-t border-[#B8926A]/30 space-y-4">
             <div className="space-y-1">
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
                 Cek Ketersediaan Boks
@@ -151,7 +157,7 @@ export default async function KatalogDetailPage({
             </div>
 
             <DateAvailabilityChecker minDate={minDate} maxDate={maxDate} compact />
-          </div>
+          </FadeSection>
         </div>
       </div>
     </div>
