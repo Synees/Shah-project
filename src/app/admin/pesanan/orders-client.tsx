@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
@@ -133,10 +134,34 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
   const [confirmAction, setConfirmAction] = useState<ConfirmActionState>(null);
   const [refundTarget, setRefundTarget] = useState<AdminOrderView | null>(null);
   const [refundNote, setRefundNote] = useState("");
-  const [previewProofUrl, setPreviewProofUrl] = useState<string | null>(null);
+  const [previewProof, setPreviewProof] = useState<{
+    url: string;
+    orderCode: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  const hasCustomModalOpen = Boolean(previewProof || rejectModal || refundTarget);
+  useEffect(() => {
+    if (!hasCustomModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && !isPending) {
+        setPreviewProof(null);
+        setRejectModal(null);
+        setRefundTarget(null);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [hasCustomModalOpen, isPending]);
 
   const filteredOrders = orders.filter((o) =>
     selectedFilter === "SEMUA" ? true : o.status === selectedFilter
@@ -532,7 +557,10 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
                             <button
                               type="button"
                               onClick={() =>
-                                setPreviewProofUrl(order.lastPayment!.proofUrl)
+                                setPreviewProof({
+                                  url: order.lastPayment!.proofUrl,
+                                  orderCode: order.orderCode,
+                                })
                               }
                               className="text-xs text-[#4E3626] underline underline-offset-4 hover:text-[#2B211A] font-sans cursor-pointer"
                             >
@@ -665,137 +693,165 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
         </div>
       )}
 
-      {/* Modal Pratinjau Bukti Bayar Khusus Admin */}
-      {previewProofUrl && (
-        <div
-          onClick={() => setPreviewProofUrl(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]"
-        >
+      {/* Modal Pratinjau Bukti Bayar Khusus Admin (Portal ke document.body) */}
+      {previewProof &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="page-enter w-full max-w-lg bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-5 space-y-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Bukti pembayaran pesanan ${previewProof.orderCode}`}
+            onClick={() => setPreviewProof(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]"
           >
-            <div className="flex items-center justify-between border-b border-[#B8926A]/30 pb-3">
-              <h3 className="font-heading text-2xl text-[#4E3626]">
-                Bukti Pembayaran
-              </h3>
-              <button
-                type="button"
-                onClick={() => setPreviewProofUrl(null)}
-                className="text-xs uppercase tracking-wider text-[#6E5A4B] hover:text-[#2B211A] cursor-pointer"
-              >
-                Tutup [x]
-              </button>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="page-enter w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-5 space-y-4"
+            >
+              <div className="flex items-center justify-between border-b border-[#B8926A]/30 pb-3">
+                <h3 className="font-heading text-2xl text-[#4E3626]">
+                  Bukti Pembayaran &bull; {previewProof.orderCode}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setPreviewProof(null)}
+                  className="text-xs uppercase tracking-wider text-[#6E5A4B] hover:text-[#2B211A] cursor-pointer"
+                >
+                  Tutup [x]
+                </button>
+              </div>
+              <div className="relative w-full h-[70vh] max-h-[80vh] bg-[#F2EBE1] border border-[#B8926A]/30 rounded-xl overflow-hidden">
+                <Image
+                  src={previewProof.url}
+                  alt={`Bukti transfer pembayaran untuk pesanan ${previewProof.orderCode}`}
+                  fill
+                  className="object-contain"
+                  sizes="512px"
+                />
+              </div>
             </div>
-            <div className="relative aspect-[4/5] w-full bg-[#F2EBE1] border border-[#B8926A]/30 rounded-xl overflow-hidden">
-              <Image
-                src={previewProofUrl}
-                alt="Bukti Pembayaran"
-                fill
-                className="object-contain"
-                sizes="512px"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
-      {/* Modal Penolakan Pesanan / Bukti */}
-      {rejectModal && (
-        <div
-          onClick={() => setRejectModal(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]"
-        >
-          <form
-            onSubmit={handleRejectSubmit}
-            onClick={(e) => e.stopPropagation()}
-            className="page-enter w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-6 space-y-5"
+      {/* Modal Penolakan Pesanan / Bukti / Permintaan Pembatalan */}
+      {rejectModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={() => {
+              if (!isPending) setRejectModal(null);
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]"
           >
-            <h3 className="font-heading text-2xl text-[#4E3626]">
-              {rejectModal.type === "order"
-                ? `Tolak Pesanan ${rejectModal.order.orderCode}`
-                : rejectModal.type === "payment"
-                ? `Tolak Bukti ${rejectModal.order.orderCode}`
-                : `Tolak Pembatalan ${rejectModal.order.orderCode}`}
-            </h3>
-            <div className="space-y-1.5">
-              <label className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
-                Alasan Penolakan <span className="text-red-700">*</span>
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Tuliskan alasan penolakan yang jelas untuk klien."
-                className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-3 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
-              />
-            </div>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setRejectModal(null)}
-                className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] font-sans cursor-pointer"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={isPending}
-                className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full cursor-pointer"
-              >
-                {isPending ? "Memproses..." : "Kirim Penolakan"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+            <form
+              onSubmit={handleRejectSubmit}
+              onClick={(e) => e.stopPropagation()}
+              className="page-enter w-full max-w-md max-h-[90vh] overflow-y-auto bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-6 space-y-5"
+            >
+              <h3 className="font-heading text-2xl text-[#4E3626]">
+                {rejectModal.type === "order"
+                  ? `Tolak Pesanan ${rejectModal.order.orderCode}`
+                  : rejectModal.type === "payment"
+                  ? `Tolak Bukti ${rejectModal.order.orderCode}`
+                  : `Tolak Permintaan ${rejectModal.order.orderCode}`}
+              </h3>
+              <div className="space-y-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
+                  Alasan Penolakan <span className="text-red-700">*</span>
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  placeholder="Tuliskan alasan penolakan yang jelas untuk klien."
+                  className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-3 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
+                />
+              </div>
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => setRejectModal(null)}
+                  className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] font-sans cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="h-10 px-5 bg-red-700 hover:bg-red-800 text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full cursor-pointer"
+                >
+                  {isPending
+                    ? "Memproses..."
+                    : rejectModal.type === "order"
+                    ? "Tolak pesanan"
+                    : rejectModal.type === "payment"
+                    ? "Tolak bukti"
+                    : "Tolak permintaan"}
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
 
       {/* Modal Tandai Refund */}
-      {refundTarget && (
-        <div
-          onClick={() => setRefundTarget(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]"
-        >
-          <form
-            onSubmit={handleRefundSubmit}
-            onClick={(e) => e.stopPropagation()}
-            className="page-enter w-full max-w-md bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-6 space-y-5"
+      {refundTarget &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={() => {
+              if (!isPending) setRefundTarget(null);
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]"
           >
-            <h3 className="font-heading text-2xl text-[#4E3626]">
-              Tandai Refund {refundTarget.orderCode}
-            </h3>
-            <div className="space-y-1.5">
-              <label className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
-                Catatan / Referensi Transfer (Opsional)
-              </label>
-              <textarea
-                rows={2}
-                value={refundNote}
-                onChange={(e) => setRefundNote(e.target.value)}
-                placeholder="Contoh: Transfer BCA Ref #123456"
-                className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-3 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
-              />
-            </div>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setRefundTarget(null)}
-                className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] font-sans cursor-pointer"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={isPending}
-                className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full cursor-pointer"
-              >
-                {isPending ? "Menyimpan..." : "Simpan Status Refund"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+            <form
+              onSubmit={handleRefundSubmit}
+              onClick={(e) => e.stopPropagation()}
+              className="page-enter w-full max-w-md max-h-[90vh] overflow-y-auto bg-[#FAF7F2] border border-[#B8926A]/45 rounded-2xl shadow-[var(--shadow-soft)] p-6 space-y-5"
+            >
+              <h3 className="font-heading text-2xl text-[#4E3626]">
+                Tandai Refund {refundTarget.orderCode}
+              </h3>
+              <div className="space-y-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#6E5A4B] font-sans">
+                  Catatan / Referensi Transfer (Opsional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={refundNote}
+                  onChange={(e) => setRefundNote(e.target.value)}
+                  placeholder="Contoh: Transfer BCA Ref #123456"
+                  className="w-full bg-[#FAF7F2] border border-[#B8926A]/45 rounded-xl p-3 text-sm text-[#2B211A] outline-none focus:border-[#4E3626] font-sans"
+                />
+              </div>
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => setRefundTarget(null)}
+                  className="h-10 px-4 text-[11px] uppercase tracking-[0.14em] text-[#6E5A4B] font-sans cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="h-10 px-5 bg-[#4E3626] hover:bg-[#2B211A] text-white text-[11px] uppercase tracking-[0.14em] font-sans rounded-full cursor-pointer"
+                >
+                  {isPending ? "Menyimpan..." : "Simpan Status Refund"}
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
 
       {/* ConfirmModal untuk Aksi Kritis */}
       <ConfirmModal
@@ -806,6 +862,16 @@ export function AdminOrdersClient({ orders }: AdminOrdersClientProps) {
             : confirmAction?.type === "approveCancel"
             ? "Setujui Pembatalan"
             : "Selesaikan Pesanan"
+        }
+        confirmLabel={
+          confirmAction?.type === "verifyPayment"
+            ? "Ya, verifikasi"
+            : confirmAction?.type === "approveCancel"
+            ? "Setujui pembatalan"
+            : "Tandai selesai"
+        }
+        variant={
+          confirmAction?.type === "approveCancel" ? "destructive" : "default"
         }
         description={
           confirmAction?.type === "verifyPayment" ? (
