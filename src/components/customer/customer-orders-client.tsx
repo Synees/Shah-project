@@ -433,6 +433,12 @@ export function CustomerOrdersClient({
             ? "Ajukan Pembatalan Pesanan"
             : "Batalkan Pesanan"
         }
+        confirmLabel={
+          cancelTarget?.status === OrderStatus.DIPROSES
+            ? "Ajukan pembatalan"
+            : "Batalkan pesanan"
+        }
+        variant="destructive"
         description={
           <div className="space-y-3">
             <p>
