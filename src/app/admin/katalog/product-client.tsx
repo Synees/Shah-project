@@ -921,6 +921,8 @@ export function ProductClient({
       <ConfirmModal
         isOpen={Boolean(deleteTarget)}
         title="Hapus Katalog"
+        confirmLabel="Ya, hapus"
+        variant="destructive"
         description={
           <>
             Apakah Anda yakin ingin menghapus katalog{" "}
