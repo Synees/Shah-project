@@ -395,6 +395,8 @@ export function BoxClient({ initialBoxes }: BoxClientProps) {
       <ConfirmModal
         isOpen={Boolean(deleteTarget)}
         title="Hapus Tipe Boks"
+        confirmLabel="Ya, hapus"
+        variant="destructive"
         description={
           <>
             Apakah Anda yakin ingin menghapus tipe boks{" "}
